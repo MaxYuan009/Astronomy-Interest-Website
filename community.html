@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Community Sky — Ad Astra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <h1>Community Sky</h1>
+      <p>Astronomy is best shared. Find out what’s in the sky tonight, plan a meteor-watching night, keep an observing log, and get ideas for teaching the stars to your community or classroom.</p>
+    </header>
+
+    <section style="padding-top:0">
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+        <div class="card">
+          <h2>Luna Hodie <span class="latin" style="font-size:0.7em">— The Moon Today</span></h2>
+          <div class="moon-wrap">
+            <canvas id="moon" width="240" height="240" aria-label="Current moon phase"></canvas>
+            <div id="moonInfo"></div>
+          </div>
+          <p style="font-size:0.85rem">A bright Moon washes out faint stars. The best nights for deep-sky viewing are within a few days of the new Moon.</p>
+        </div>
+        <div class="card">
+          <h2>Visible this Season</h2>
+          <p>Constellations well placed in the evening sky this month (Northern Hemisphere, mid-latitudes):</p>
+          <div id="season"></div>
+          <p style="margin-top:0.8rem"><a href="constellations.html">Read their myths →</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Imbres Meteororum <span class="latin" style="font-size:0.7em">— Meteor Showers</span></h2>
+      <p style="color:var(--muted)">Peak dates are approximate and shift by a day or so from year to year. ZHR (zenithal hourly rate) is the number you might see per hour under perfect, dark skies.</p>
+      <div class="grid" id="showers"></div>
+    </section>
+
+    <section>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+        <div class="card">
+          <h2>Observing Log</h2>
+          <p>Record what you see. Entries are saved only in this browser.</p>
+          <form id="logForm">
+            <label class="control" for="logDate">Date</label>
+            <input type="date" id="logDate" required />
+            <label class="control" for="logObject">Object</label>
+            <input type="text" id="logObject" placeholder="e.g. Orion Nebula, Jupiter, Perseids" required />
+            <label class="control" for="logSky">Sky conditions</label>
+            <select id="logSky">
+              <option>Excellent, dark and clear</option>
+              <option selected>Good</option>
+              <option>Fair, some haze or Moon</option>
+              <option>Poor, light-polluted or cloudy</option>
+            </select>
+            <label class="control" for="logNotes">Notes</label>
+            <textarea id="logNotes" placeholder="What did you see? What equipment did you use?"></textarea>
+            <div class="btn-row" style="margin-top:0.8rem">
+              <button class="btn primary" type="submit">Add entry</button>
+              <button class="btn" type="button" id="exportLog">Export CSV</button>
+              <button class="btn" type="button" id="clearLog">Clear all</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Your Entries</h2>
+          <div id="logList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Bring the Sky to Your Community</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="icon">🔭</div>
+          <h3>Host a Star Party</h3>
+          <ul class="fact-list">
+            <li>Pick a date near the new Moon (see above), with a backup night.</li>
+            <li>Find the darkest nearby site with parking and safe ground.</li>
+            <li>Use red flashlights only: white light ruins night vision for ~20 minutes.</li>
+            <li>Start with easy wonders: the Moon, Jupiter’s moons, Saturn’s rings, the Pleiades.</li>
+            <li>Ask your local astronomy club; members often bring telescopes for free.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="icon">🌍</div>
+          <h3>Toilet-Paper Solar System</h3>
+          <p>A classroom favourite. With 1 sheet ≈ 0.1 AU, place the planets along a hallway: Mercury at 4 sheets, Venus 7, Earth 10, Mars 15, Jupiter 52, Saturn 95, Uranus 192, Neptune 301. Students are always amazed by how empty space is.</p>
+        </div>
+        <div class="card">
+          <div class="icon">📜</div>
+          <h3>Write a New Myth</h3>
+          <p>Have students invent their own constellation from a star pattern, give it a Latin name and genitive (<span class="latin">Felis → Felis</span>, <span class="latin">Draco → Draconis</span>), and write the myth of how it got into the sky. Then compare it with what other cultures saw in the same stars.</p>
+        </div>
+        <div class="card">
+          <div class="icon">🪐</div>
+          <h3>Discover Kepler’s Third Law</h3>
+          <p>In the <a href="simulator.html">simulator</a>, time how long each planet takes to orbit. Students compute T² and a³ for each and find that their ratio is the same for all of them: the same discovery Kepler made in 1619.</p>
+        </div>
+        <div class="card">
+          <div class="icon">🏛️</div>
+          <h3>Name an Exoplanet</h3>
+          <p>The IAU has run public NameExoWorlds contests. Practise by choosing Latin or Greek roots for a hot, giant or watery world: <span class="latin">Ignis</span> (fire), <span class="latin">Magnus</span> (great), <span class="latin">Aquaria</span> (watery).</p>
+        </div>
+        <div class="card">
+          <div class="icon">🌃</div>
+          <h3>Fight Light Pollution</h3>
+          <p>About a third of humanity can no longer see the Milky Way from home. Encourage shielded, warm-coloured outdoor lights. Join the <em>Globe at Night</em> citizen-science project by counting the stars you can see in Orion.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/nav.js"></script>
+  <script src="js/data/constellations.js"></script>
+  <script src="js/community.js"></script>
+</body>
+</html>

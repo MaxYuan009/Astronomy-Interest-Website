@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stellar Motion Simulator — Ad Astra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-no-footer>
+  <main class="viewer">
+    <div class="viewer-stage">
+      <canvas id="sim"></canvas>
+      <div class="hud-top">
+        <div class="btn-row">
+          <button class="btn active" data-mode="launch">✦ Launch</button>
+          <button class="btn" data-mode="pan">✋ Pan</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="zoomOut" aria-label="Zoom out">−</button>
+          <button class="btn" id="zoomIn" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+      <div class="hud">Drag to launch a body · shift/right-drag to pan · scroll to zoom · space to pause</div>
+    </div>
+
+    <aside class="viewer-panel">
+      <h2>Stellar Motion</h2>
+      <p>Every body pulls on every other body according to Newton’s law of gravitation, <b>F = G·m₁·m₂ / r²</b>. Choose a scenario, or drag on the canvas to fling in a new body.</p>
+
+      <h3>Scenarios</h3>
+      <div class="btn-row" id="presets"></div>
+      <div id="info" class="callout"></div>
+
+      <h3>Controls</h3>
+      <div class="btn-row">
+        <button class="btn primary" id="playPause">❚❚ Pause</button>
+        <button class="btn" id="reset">↺ Reset</button>
+        <button class="btn" id="clearTrails">Clear trails</button>
+      </div>
+      <label class="control" for="speed">Time speed <output></output></label>
+      <input type="range" id="speed" min="0.25" max="10" step="0.25" value="1" />
+      <label class="control" for="mass">Mass of launched body <output></output></label>
+      <input type="range" id="mass" min="0.5" max="600" step="0.5" value="1" />
+      <label class="control" for="trailLength">Trail length <output></output></label>
+      <input type="range" id="trailLength" min="20" max="2000" step="20" value="400" />
+      <label class="check"><input type="checkbox" id="trails" checked /> Show trails</label>
+      <label class="check"><input type="checkbox" id="labels" checked /> Show names</label>
+      <label class="check"><input type="checkbox" id="vectors" /> Show velocity vectors</label>
+      <label class="check"><input type="checkbox" id="merge" checked /> Merge on collision</label>
+      <label class="check"><input type="checkbox" id="followCom" /> Follow centre of mass</label>
+
+      <h3>Readout</h3>
+      <ul class="fact-list" id="readout"></ul>
+      <p style="font-size:0.8rem">Total energy should stay almost constant: that is <b>conservation of energy</b>. Negative total energy means the system is gravitationally bound.</p>
+
+      <h3>Latin corner</h3>
+      <p><span class="latin">Planeta</span> comes from the Greek <span class="latin">planētēs</span>, “wanderer,” because planets drift against the fixed stars. <span class="latin">Orbita</span> is Latin for “wheel track” or rut. <span class="latin">Gravitas</span> meant “weight” or “seriousness.” Newton borrowed it for the force that holds the heavens together.</p>
+      <p><a href="index.html">← Back home</a></p>
+    </aside>
+  </main>
+
+  <script src="js/nav.js"></script>
+  <script src="js/simulator.js"></script>
+</body>
+</html>

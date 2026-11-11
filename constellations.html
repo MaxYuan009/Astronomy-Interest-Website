@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Myths & Constellations — Ad Astra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <h1>Myths &amp; Constellations</h1>
+      <p>
+        The 88 official constellations have Latin names, but many of their stories are Greek and many of their star names are Arabic:
+        three thousand years of sky-watching in one map. Drag the sky, scroll to zoom, and click a constellation to read its story.
+      </p>
+    </header>
+
+    <section id="map-section" style="padding-top:0">
+      <div class="skymap-wrap">
+        <canvas id="skymap" aria-label="Interactive star map"></canvas>
+        <div class="hud-top" style="justify-content:flex-end">
+          <div class="btn-row">
+            <button class="btn" id="zoomOut" aria-label="Zoom out">−</button>
+            <button class="btn" id="zoomIn" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:0.75rem">
+        <label class="check"><input type="checkbox" id="showLabels" checked /> Names</label>
+        <label class="check"><input type="checkbox" id="showEcliptic" checked /> Ecliptic (zodiac path)</label>
+        <label class="check"><input type="checkbox" id="showMilkyWay" checked /> Milky Way</label>
+        <label class="check"><input type="checkbox" id="showGrid" checked /> Coordinate grid</label>
+      </div>
+    </section>
+
+    <section id="detail" class="detail" style="padding-top:0"></section>
+
+    <section>
+      <h2>The Constellations</h2>
+      <div class="grid" id="cards"></div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h2>Why astronomers need the Latin genitive</h2>
+        <p>
+          In 1603 Johann Bayer labelled the stars in each constellation with Greek letters, roughly from brightest to faintest.
+          A star’s formal name is that letter plus the constellation’s name in the <strong>genitive case</strong> (“of the …”).
+          So the brightest star <em>of</em> Orion is <span class="latin">α Orionis</span>, and the second brightest <em>of</em> the Swan is
+          <span class="latin">β Cygni</span>.
+        </p>
+        <div class="table-scroll">
+          <table class="data">
+            <thead><tr><th>Nominative</th><th>Genitive</th><th>Declension</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td>Lyra</td><td class="latin">Lyrae</td><td>1st (-a → -ae)</td><td>α Lyrae = Vega</td></tr>
+              <tr><td>Cygnus</td><td class="latin">Cygni</td><td>2nd (-us → -i)</td><td>α Cygni = Deneb</td></tr>
+              <tr><td>Leo</td><td class="latin">Leonis</td><td>3rd (-o → -onis)</td><td>α Leonis = Regulus</td></tr>
+              <tr><td>Taurus</td><td class="latin">Tauri</td><td>2nd</td><td>α Tauri = Aldebaran</td></tr>
+              <tr><td>Gemini</td><td class="latin">Geminorum</td><td>2nd plural (-i → -orum)</td><td>β Geminorum = Pollux</td></tr>
+              <tr><td>Canis Major</td><td class="latin">Canis Majoris</td><td>3rd</td><td>α Canis Majoris = Sirius</td></tr>
+              <tr><td>Ursa Major</td><td class="latin">Ursae Majoris</td><td>1st + 3rd</td><td>ζ Ursae Majoris = Mizar</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <strong>Why Arabic star names?</strong> During the Islamic Golden Age, astronomers such as al-Sufi (903–986) translated and
+          extended Ptolemy’s Greek star catalogue, the <em>Almagest</em>. When European scholars translated those Arabic works into
+          Latin in the 12th century, the Arabic descriptions (“the foot,” “the tail,” “the hand”) became the star names we still use.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/nav.js"></script>
+  <script src="js/data/constellations.js"></script>
+  <script src="js/constellations.js"></script>
+</body>
+</html>

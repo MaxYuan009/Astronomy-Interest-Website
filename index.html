@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ad Astra — Astronomy, Latin & Mythology</title>
+  <meta name="description" content="An interactive community astronomy project: explore 3D galaxies, simulate stellar motion, and learn the Latin and mythology behind the night sky." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="hero">
+    <canvas id="hero-sky" aria-hidden="true"></canvas>
+    <div class="hero-content">
+      <div class="motto">PER ASPERA AD ASTRA</div>
+      <h1>Ad Astra</h1>
+      <p class="lead">
+        Explore the universe through three lenses: the <strong>physics</strong> that moves the stars,
+        the <strong>Latin</strong> we use to name them, and the <strong>myths</strong> people told about them.
+        Drag a galaxy around, set planets in orbit, and learn the stories written across the sky.
+      </p>
+      <div class="btn-row" style="justify-content:center">
+        <a class="btn primary" href="galaxies.html">Explore Galaxies →</a>
+        <a class="btn" href="simulator.html">Simulate Orbits</a>
+        <a class="btn" href="constellations.html">Read the Myths</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <h2>Quinque Viae <span class="latin" style="font-size:0.7em">— Five Paths</span></h2>
+      <div class="grid">
+        <a class="card" href="galaxies.html">
+          <div class="icon">🌌</div>
+          <h3>Galaxy Explorer</h3>
+          <p>Drag, rotate and zoom into 3D models of spiral, barred, elliptical, lenticular and irregular galaxies. Change the arms, watch them rotate, and find our Sun.</p>
+          <span class="tag">3D</span><span class="tag">Astrophysics</span>
+        </a>
+        <a class="card" href="simulator.html">
+          <div class="icon">🪐</div>
+          <h3>Stellar Motion Simulator</h3>
+          <p>A gravity sandbox. Launch planets, build binary stars, try the famous “figure-eight” three-body orbit, and see Kepler’s laws at work.</p>
+          <span class="tag">N-body</span><span class="tag">Physics</span>
+        </a>
+        <a class="card" href="constellations.html">
+          <div class="icon">✨</div>
+          <h3>Myths &amp; Constellations</h3>
+          <p>An interactive star map of the classical constellations, with their Latin names, the Greek and Roman myths behind them, and where their star names come from.</p>
+          <span class="tag">Mythology</span><span class="tag">Latin</span>
+        </a>
+        <a class="card" href="learn.html">
+          <div class="icon">📜</div>
+          <h3>Learn &amp; Latin</h3>
+          <p>Short lessons from Kepler to supernovae, a Latin glossary of the sky, and a quiz to test what you’ve learned.</p>
+          <span class="tag">Lessons</span><span class="tag">Quiz</span>
+        </a>
+        <a class="card" href="community.html">
+          <div class="icon">🔭</div>
+          <h3>Community Sky</h3>
+          <p>Tonight’s Moon phase, the meteor-shower calendar, observing tips, and a personal observing log. Ideas for running a star party or a classroom activity.</p>
+          <span class="tag">Outreach</span><span class="tag">Observing</span>
+        </a>
+      </div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h2>Why put physics, Latin and mythology together?</h2>
+        <p>
+          Astronomy is the oldest science, and it has always been told in stories. When you look up at
+          <span class="latin">Orion</span>, you’re seeing a Greek hunter, a Latin genitive
+          (<span class="latin">Betelgeuse = α Orionis</span>), an Arabic star name, and a red supergiant
+          that may one day go supernova, all in the same few stars. Ad Astra is designed so that each of those
+          ways in leads to the others.
+        </p>
+        <div class="callout">
+          <strong>Did you know?</strong> The word <em>galaxy</em> comes from the Greek <span class="latin">galaxias kyklos</span>,
+          “milky circle.” The Romans called it <span class="latin">Via Lactea</span>, the Milky Way. In myth, it was milk spilled
+          by the goddess Hera (Juno) while nursing the infant Heracles.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/nav.js"></script>
+  <script src="js/hero.js"></script>
+</body>
+</html>
