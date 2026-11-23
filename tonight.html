@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sky Tonight — Ad Astra</title>
+  <meta name="description" content="See tonight's sky for your location: constellations, planets, the Moon and twilight, with rise and set times." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-no-footer>
+  <main class="viewer">
+    <div class="viewer-stage">
+      <canvas id="dome" aria-label="All-sky view for the chosen place and time"></canvas>
+      <div class="hud-top">
+        <div class="sky-clock" id="clock"></div>
+        <div class="btn-row">
+          <button class="btn" id="resetView">Reset view</button>
+        </div>
+      </div>
+      <div class="obj-info card" id="objInfo" hidden></div>
+    </div>
+
+    <aside class="viewer-panel">
+      <h2>Sky Tonight</h2>
+      <p>The real sky for your place and time: stars, constellations, the Moon and the planets. <span class="latin">Carpe noctem!</span> (“Seize the night!”)</p>
+      <p style="font-size:0.85rem">Hold the map above your head with the direction you’re facing at the bottom. The centre is straight overhead and the rim is the horizon. Click anything to identify it; scroll or pinch to zoom.</p>
+
+      <h3>Where</h3>
+      <div class="btn-row">
+        <button class="btn primary" id="geolocate">📍 Use my location</button>
+      </div>
+      <p id="geoStatus" style="font-size:0.8rem;margin:0.3rem 0 0"></p>
+      <label class="control" for="city">Or choose a city</label>
+      <select id="city"></select>
+      <div class="coord-row">
+        <div><label class="control" for="lat">Latitude (°N +)</label><input type="text" inputmode="decimal" id="lat" /></div>
+        <div><label class="control" for="lon">Longitude (°E +)</label><input type="text" inputmode="decimal" id="lon" /></div>
+      </div>
+
+      <h3>When</h3>
+      <input type="datetime-local" id="when" aria-label="Date and time" />
+      <p id="tzNote" style="font-size:0.78rem;margin:0.3rem 0"></p>
+      <div class="btn-row">
+        <button class="btn" id="now">Now</button>
+        <button class="btn" id="tonight">Tonight 9 pm</button>
+        <button class="btn" id="back" aria-label="One hour earlier">−1 h</button>
+        <button class="btn" id="fwd" aria-label="One hour later">+1 h</button>
+      </div>
+      <div class="btn-row" style="margin-top:0.5rem">
+        <button class="btn" id="play">▶ Time-lapse</button>
+      </div>
+      <label class="control" for="speed">Time-lapse speed <output id="speedOut">10 min/s</output></label>
+      <input type="range" id="speed" min="1" max="120" step="1" value="10" />
+
+      <h3>Tonight at a glance</h3>
+      <div id="nightSummary"></div>
+
+      <h3>Planets</h3>
+      <ul class="fact-list planet-list" id="planetList"></ul>
+
+      <h3>Constellations high up now</h3>
+      <div id="upNow"></div>
+
+      <h3>View</h3>
+      <p style="margin:0 0 0.3rem;font-size:0.85rem">I’m facing:</p>
+      <div class="btn-row">
+        <button class="btn" data-face="0">North</button>
+        <button class="btn" data-face="90">East</button>
+        <button class="btn" data-face="180">South</button>
+        <button class="btn" data-face="270">West</button>
+      </div>
+      <label class="control" for="darkness">How dark is your sky?</label>
+      <select id="darkness">
+        <option value="3.5">City centre (only the brightest stars)</option>
+        <option value="4.5" selected>Suburbs</option>
+        <option value="5.5">Countryside</option>
+        <option value="6.3">Dark-sky site (Milky Way clearly visible)</option>
+      </select>
+      <label class="check"><input type="checkbox" id="tLines" checked /> Constellation lines</label>
+      <label class="check"><input type="checkbox" id="tConNames" checked /> Constellation names</label>
+      <label class="check"><input type="checkbox" id="tNames" checked /> Star names</label>
+      <label class="check"><input type="checkbox" id="tPlanetNames" checked /> Planet &amp; Moon labels</label>
+      <label class="check"><input type="checkbox" id="tEcliptic" /> Ecliptic (path of Sun, Moon &amp; planets)</label>
+      <label class="check"><input type="checkbox" id="tMilkyWay" checked /> Milky Way</label>
+      <label class="check"><input type="checkbox" id="tGrid" /> Altitude grid</label>
+
+      <div class="callout">
+        <strong>Observing tips:</strong> let your eyes adapt to the dark for 20 minutes and use only red light. Planets shine steadily while stars twinkle, and all the planets stay close to the dashed ecliptic line.
+      </div>
+      <p style="font-size:0.76rem">Positions are computed in your browser from orbital elements (accurate to a few arcminutes) and the Hipparcos star catalogue. Your location is never sent anywhere.</p>
+    </aside>
+  </main>
+
+  <script src="js/nav.js"></script>
+  <script src="js/data/sky-data.js"></script>
+  <script src="js/data/constellation-lore.js"></script>
+  <script src="js/sky-core.js"></script>
+  <script src="js/ephemeris.js"></script>
+  <script src="js/tonight.js"></script>
+</body>
+</html>

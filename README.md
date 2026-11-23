@@ -12,6 +12,7 @@ Ad Astra is an interactive community-education website about the night sky, buil
 | `galaxies.html` | **3D Galaxy Explorer**: drag, rotate and zoom procedurally generated galaxies (Milky Way, Andromeda, Whirlpool, Sombrero, M87, Large Magellanic Cloud). You can change the number of spiral arms, the pitch angle, the star count and the time speed, and turn on differential rotation to see the "winding problem." |
 | `simulator.html` | **Stellar Motion Simulator**: a 2D N-body gravity sandbox using a leapfrog integrator. Scenarios include the Solar System, Kepler's 2nd law (equal-area wedges), binary stars, the figure-eight three-body orbit, a circumbinary planet and a star cluster. Drag on the canvas to launch new bodies; a dotted line previews the path. |
 | `constellations.html` | **Myths & Constellations**: a planetarium-style sky map (stereographic projection) of **all 88 IAU constellations**, with ~5,000 real stars to magnitude 6 coloured by temperature, stick figures, official boundaries, the ecliptic and the Milky Way. Click inside any boundary to read its meaning, origin, myth, science highlight, size, best viewing month and the meanings of its brightest stars’ names. You can search and filter (zodiac, ancient vs. modern, north vs. south) and link straight to one constellation, e.g. `constellations.html#Cru`. |
+| `tonight.html` | **Sky Tonight**: the real sky for any place and time as an all-sky dome. It uses your location or a city and shows constellations, ~5,000 stars, the Moon (with its phase) and all planets, plus twilight colours, light-pollution and moonlight dimming, and a time-lapse. The night summary gives sunset, darkness and sunrise, moonrise and moonset, and when each planet is visible. Click anything to identify it. Positions are computed in the browser (`js/ephemeris.js`) and agree with PyEphem to a few arcminutes. |
 | `learn.html` | **Learn & Latin**: six lessons (from the scale of the universe to the Big Bang), the planets' Latin names and myths, the days of the week, a searchable Latin/Greek glossary, and a 10-question quiz. |
 | `community.html` | **Community Sky**: the current Moon phase, constellations in season, a meteor-shower calendar, a personal observing log (saved in the browser, exportable to CSV) and outreach and classroom activity ideas. |
 
@@ -38,6 +39,9 @@ js/hero.js                 Home-page starfield
 js/galaxy.js               Three.js galaxy renderer (orbits are computed on the GPU)
 js/simulator.js            N-body simulator
 js/constellations.js       Star map
+js/sky-core.js             Shared sky helpers (constellation lookup, star colours, reference curves)
+js/ephemeris.js            Sun, Moon and planet positions, sidereal time, alt/az conversion
+js/tonight.js              Sky Tonight dome view and night summary
 js/learn.js                Glossary and quiz
 js/community.js            Moon phase, meteor showers, observing log
 js/data/galaxies.js        Galaxy presets and facts
@@ -50,7 +54,7 @@ vendor/three/              Three.js r160 (MIT licence), bundled so the site work
 ## Ideas for next steps
 
 - Add other sky cultures (Chinese, Polynesian, Aboriginal Australian, Lakota…) as alternative constellation sets
-- A "sky tonight" view using the visitor's location and time
+- Satellite and ISS passes, and eclipse predictions on Sky Tonight
 - An HR-diagram explorer and a stellar life-cycle animation
 - Translations, and Latin pronunciation audio for the glossary
 - A shared community board for observations and events (this would need a backend)
