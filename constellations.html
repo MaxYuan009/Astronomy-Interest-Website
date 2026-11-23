@@ -14,23 +14,32 @@
     <header class="page-header">
       <h1>Myths &amp; Constellations</h1>
       <p>
-        The 88 official constellations have Latin names, but many of their stories are Greek and many of their star names are Arabic:
-        three thousand years of sky-watching in one map. Drag the sky, scroll to zoom, and click a constellation to read its story.
+        The International Astronomical Union recognises <strong>88 constellations</strong>, which together cover the whole sky.
+        Their names are Latin, many of their stories are Greek, and many of their star names are Arabic. Drag to turn the sky,
+        scroll or pinch to zoom, and click inside any constellation to read its story.
       </p>
     </header>
 
     <section id="map-section" style="padding-top:0">
       <div class="skymap-wrap">
-        <canvas id="skymap" aria-label="Interactive star map"></canvas>
-        <div class="hud-top" style="justify-content:flex-end">
+        <canvas id="skymap" aria-label="Interactive star map of the 88 constellations"></canvas>
+        <div class="sky-tip" id="skyTip" hidden></div>
+        <div class="hud-top">
+          <div class="btn-row">
+            <button class="btn" data-goto="0,90">North pole</button>
+            <button class="btn" data-goto="0,-90">South pole</button>
+          </div>
           <div class="btn-row">
             <button class="btn" id="zoomOut" aria-label="Zoom out">−</button>
             <button class="btn" id="zoomIn" aria-label="Zoom in">+</button>
           </div>
         </div>
+        <div class="hud">Real star positions and colours (Hipparcos catalogue) · dashed gold line: ecliptic</div>
       </div>
       <div class="btn-row" style="margin-top:0.75rem">
-        <label class="check"><input type="checkbox" id="showLabels" checked /> Names</label>
+        <label class="check"><input type="checkbox" id="showLabels" checked /> Constellation names</label>
+        <label class="check"><input type="checkbox" id="showStarNames" checked /> Star names</label>
+        <label class="check"><input type="checkbox" id="showBounds" checked /> Boundaries</label>
         <label class="check"><input type="checkbox" id="showEcliptic" checked /> Ecliptic (zodiac path)</label>
         <label class="check"><input type="checkbox" id="showMilkyWay" checked /> Milky Way</label>
         <label class="check"><input type="checkbox" id="showGrid" checked /> Coordinate grid</label>
@@ -40,8 +49,38 @@
     <section id="detail" class="detail" style="padding-top:0"></section>
 
     <section>
-      <h2>The Constellations</h2>
-      <div class="grid" id="cards"></div>
+      <h2>All 88 Constellations</h2>
+      <div class="filter-bar">
+        <input type="search" id="search" placeholder="Search by name or meaning: swan, Lupus, crown…" aria-label="Search constellations" />
+        <div class="btn-row">
+          <button class="btn active" data-filter="all">All</button>
+          <button class="btn" data-filter="zodiac">Zodiac</button>
+          <button class="btn" data-filter="ancient">Ancient (Ptolemy)</button>
+          <button class="btn" data-filter="modern">Modern (1590s–1756)</button>
+          <button class="btn" data-filter="north">Northern</button>
+          <button class="btn" data-filter="south">Southern</button>
+        </div>
+        <p id="count" style="color:var(--muted);margin:0"></p>
+      </div>
+      <div class="grid" id="cards" style="margin-top:1rem"></div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h2>Where did the 88 come from?</h2>
+        <p>
+          <strong>48</strong> come from the Greek astronomer Ptolemy’s <em>Almagest</em> (c. 150 CE), which collected star pictures going back
+          to Babylon. Ptolemy could not see the far southern sky from Alexandria. When European ships sailed south in the 1500s and 1600s,
+          Dutch navigators filled it with exotic animals (the Toucan, the Peacock, the Chameleon), Johannes Hevelius squeezed small figures
+          into gaps in the north, and in 1751–52 Nicolas-Louis de Lacaille mapped the southern sky from Cape Town, naming new constellations
+          after the tools of science and art: the Telescope, the Microscope, the Air Pump. He also split the giant ship
+          <span class="latin">Argo Navis</span> into Carina, Puppis and Vela.
+        </p>
+        <p>
+          In 1922 the newly formed International Astronomical Union adopted an official list of 88, and in 1930 Eugène Delporte drew their
+          exact boundaries along lines of right ascension and declination, so that every point in the sky now belongs to exactly one constellation.
+        </p>
+      </div>
     </section>
 
     <section>
@@ -77,7 +116,8 @@
   </main>
 
   <script src="js/nav.js"></script>
-  <script src="js/data/constellations.js"></script>
+  <script src="js/data/sky-data.js"></script>
+  <script src="js/data/constellation-lore.js"></script>
   <script src="js/constellations.js"></script>
 </body>
 </html>

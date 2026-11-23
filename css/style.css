@@ -336,12 +336,30 @@ textarea { resize: vertical; min-height: 80px; }
 .constellation-card { cursor: pointer; transition: border-color 0.2s, transform 0.2s; }
 .constellation-card:hover, .constellation-card.selected { border-color: var(--gold); transform: translateY(-3px); }
 .constellation-card .genitive { font-size: 0.8rem; color: var(--muted); }
+.constellation-card p { margin: 0.3rem 0 0.5rem; }
+.constellation-card[hidden] { display: none; }
+
+.filter-bar { display: grid; gap: 0.75rem; }
+
+.sky-tip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(5, 6, 15, 0.9);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  z-index: 2;
+}
+.sky-tip b { color: var(--gold); }
 
 .detail {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1.5rem;
 }
+.detail > * { min-width: 0; }
 @media (max-width: 760px) { .detail { grid-template-columns: 1fr; } }
 
 /* ---------- Lessons / accordion ---------- */
