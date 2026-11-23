@@ -486,3 +486,20 @@ footer .latin { font-size: 1rem; }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 0.35rem; }
 #upNow .tag { text-decoration: none; }
 #upNow .tag:hover { background: var(--gold); color: var(--bg); }
+
+/* ---------- 3D simulator ---------- */
+.label-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+.sim-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 0.75rem;
+  color: rgba(231, 233, 246, 0.85);
+  white-space: nowrap;
+  text-shadow: 0 0 4px #000;
+  will-change: transform;
+}
+.sim-label.selected { color: var(--gold); font-weight: 600; }
+.mini-chart { width: 100%; height: 110px; display: block; background: rgba(0, 0, 0, 0.3); border-radius: 8px; border: 1px solid var(--border); }
+.viewer-stage .hud-top { z-index: 2; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }

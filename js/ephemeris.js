@@ -27,6 +27,13 @@
     return E;
   }
 
+  // Osculating-style mean elements at T (degrees, AU); "Earth" is the Earth–Moon barycentre.
+  function elements(name, T) {
+    const [el, rate] = ELEMENTS[name];
+    const [a, e, I, L, wbar, node] = el.map((v, i) => v + rate[i] * T);
+    return { a, e, I, L, wbar, node };
+  }
+
   // Heliocentric ecliptic J2000 coordinates (AU)
   function helio(name, T) {
     const [el, rate] = ELEMENTS[name];
@@ -164,6 +171,6 @@
 
   root.Ephem = {
     PLANETS: ["Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"],
-    julianDay, centuries, planet, sun, moon, gmst, altAz, raDecFromAltAz, refraction, precessionMatrix, mul, mulT, unit, toRaDec,
+    julianDay, centuries, elements, helio, planet, sun, moon, gmst, altAz, raDecFromAltAz, refraction, precessionMatrix, mul, mulT, unit, toRaDec,
   };
 })(typeof window !== "undefined" ? window : globalThis);

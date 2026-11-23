@@ -10,7 +10,7 @@ Ad Astra is an interactive community-education website about the night sky, buil
 | --- | --- |
 | `index.html` | Home page with an animated starfield and links to each section. |
 | `galaxies.html` | **3D Galaxy Explorer**: drag, rotate and zoom procedurally generated galaxies (Milky Way, Andromeda, Whirlpool, Sombrero, M87, Large Magellanic Cloud). You can change the number of spiral arms, the pitch angle, the star count and the time speed, and turn on differential rotation to see the "winding problem." |
-| `simulator.html` | **Stellar Motion Simulator**: a 2D N-body gravity sandbox using a leapfrog integrator. Scenarios include the Solar System, Kepler's 2nd law (equal-area wedges), binary stars, the figure-eight three-body orbit, a circumbinary planet and a star cluster. Drag on the canvas to launch new bodies; a dotted line previews the path. |
+| `simulator.html` | **Stellar Motion Simulator (3D)**: a Three.js gravity simulator in real units (AU / years / solar masses; parsecs and kiloparsecs for clusters and galaxies). Scenarios: today's real Solar System with Pluto and Halley's Comet (from JPL elements), Kepler's 2nd law, binary stars, the figure-eight three-body orbit, the real Kepler-16 circumbinary system, Kozai–Lidov cycles (with a live eccentricity/tilt chart), a collapsing 3D star cluster, and a Toomre-style galaxy collision with tidal tails. Launch bodies by clicking the plane and dragging, with a tilt control for inclined orbits. Click any body for its orbital elements and a Kepler's-3rd-law check. Includes a gravity-well view, true-scale toggle and camera follow. Heavy scenarios scale down on phones, and a per-frame time budget slows the simulation rather than freezing slower devices. |
 | `constellations.html` | **Myths & Constellations**: a planetarium-style sky map (stereographic projection) of **all 88 IAU constellations**, with ~5,000 real stars to magnitude 6 coloured by temperature, stick figures, official boundaries, the ecliptic and the Milky Way. Click inside any boundary to read its meaning, origin, myth, science highlight, size, best viewing month and the meanings of its brightest stars’ names. You can search and filter (zodiac, ancient vs. modern, north vs. south) and link straight to one constellation, e.g. `constellations.html#Cru`. |
 | `tonight.html` | **Sky Tonight**: the real sky for any place and time as an all-sky dome. It uses your location or a city and shows constellations, ~5,000 stars, the Moon (with its phase) and all planets, plus twilight colours, light-pollution and moonlight dimming, and a time-lapse. The night summary gives sunset, darkness and sunrise, moonrise and moonset, and when each planet is visible. Click anything to identify it. Positions are computed in the browser (`js/ephemeris.js`) and agree with PyEphem to a few arcminutes. |
 | `learn.html` | **Learn & Latin**: six lessons (from the scale of the universe to the Big Bang), the planets' Latin names and myths, the days of the week, a searchable Latin/Greek glossary, and a 10-question quiz. |
@@ -37,7 +37,9 @@ css/style.css              Shared theme
 js/nav.js                  Shared navigation and footer
 js/hero.js                 Home-page starfield
 js/galaxy.js               Three.js galaxy renderer (orbits are computed on the GPU)
-js/simulator.js            N-body simulator
+js/nbody.js                3D N-body engine (adaptive leapfrog, orbital elements, Plummer model)
+js/sim-scenarios.js        Simulator scenarios and their initial conditions
+js/simulator.js            3D simulator renderer and controls (Three.js)
 js/constellations.js       Star map
 js/sky-core.js             Shared sky helpers (constellation lookup, star colours, reference curves)
 js/ephemeris.js            Sun, Moon and planet positions, sidereal time, alt/az conversion
