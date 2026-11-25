@@ -74,14 +74,22 @@
   // ---------- Seasonal constellations ----------
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const m = now.getMonth();
-  const near = (name) => {
-    const i = MONTHS.indexOf(name);
-    const d = Math.min((i - m + 12) % 12, (m - i + 12) % 12);
-    return d <= 2;
-  };
-  const seasonal = (window.CONSTELLATIONS || []).filter((c) => near(c.best.split(" ")[0]));
+  // A constellation is highest around 9 pm in the month when the 21:00 meridian (RA 9h on ~March 21) reaches it.
+  const bestMonthIndex = (raDeg) => new Date(2025, 0, 1 + Math.round((80 + ((raDeg / 15 - 9) * 365.25) / 24 + 365) % 365)).getMonth();
+  const sky = window.SKY ? window.SKY.constellations : [];
+  const lore = window.LORE || {};
+  // Prominent constellations (rank 1) at their best this month or next, visible from northern mid-latitudes.
+  const seasonal = sky
+    .filter((c) => c.rank === 1 && c.center[1] > -40)
+    .filter((c) => {
+      const d = (bestMonthIndex(c.center[0]) - m + 12) % 12;
+      return d === 0 || d === 1 || d === 11;
+    })
+    .sort((a, b) => b.center[1] - a.center[1]);
   $("season").innerHTML = seasonal.length
-    ? `<ul class="fact-list">${seasonal.map((c) => `<li><b>${c.name}</b> <span class="latin">(${c.genitive})</span>: ${c.meaning}, best in ${c.best.split(" ")[0]}</li>`).join("")}</ul>`
+    ? `<ul class="fact-list">${seasonal
+        .map((c) => `<li><a href="constellations.html#${c.id}"><b>${c.name}</b></a> <span class="latin">(${c.gen})</span>: ${lore[c.id] ? lore[c.id].m : ""}, best in ${MONTHS[bestMonthIndex(c.center[0])]}</li>`)
+        .join("")}</ul>`
     : `<p>Check the star map for what’s up tonight.</p>`;
 
   // ---------- Meteor showers ----------

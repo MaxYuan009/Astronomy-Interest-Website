@@ -3,7 +3,8 @@ const PAGES = [
   { href: "index.html", label: "Home" },
   { href: "galaxies.html", label: "Galaxies" },
   { href: "simulator.html", label: "Stellar Motion" },
-  { href: "constellations.html", label: "Myths & Constellations" },
+  { href: "constellations.html", label: "Constellations" },
+  { href: "tonight.html", label: "Sky Tonight" },
   { href: "learn.html", label: "Learn & Latin" },
   { href: "community.html", label: "Community" },
 ];
