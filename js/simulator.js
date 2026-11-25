@@ -262,7 +262,8 @@ function updateWell() {
   const pos = well.geometry.attributes.position;
   const d = scen.camera.dist, soft = d * 0.06, A = d * d * 0.02, maxDepth = d * 0.9;
   const Mtot = sys.bodies.reduce((a, b) => a + b.m, 0) || 1;
-  const B = sys.bodies.map((b) => [b.x, -b.y, b.m / Mtot]); // three x, z
+  // same reference frame as the drawn bodies (e.g. relative to Star A in the Kozai scenario)
+  const B = sys.bodies.map((b) => [b.x - frameOff.x, -(b.y - frameOff.y), b.m / Mtot]); // three x, z
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i);
     let phi = 0;
@@ -786,7 +787,7 @@ window.addEventListener("keydown", (e) => {
 });
 
 // automated-check hook
-window.__sim = { load, get sys() { return sys; }, get scen() { return scen; }, setMode, get lowPower() { return lowPower; } };
+window.__sim = { load, get sys() { return sys; }, get scen() { return scen; }, setMode, get lowPower() { return lowPower; }, get well() { return well; }, frameOff };
 
 resize();
 load("solar");
