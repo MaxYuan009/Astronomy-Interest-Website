@@ -246,31 +246,63 @@ function setView(elevDeg, dist, targetX = null) {
 }
 
 // ---------- Gravity well ("rubber sheet" analogy) ----------
+// The sheet follows the camera: an even grid around the point the camera looks at (spacing scaled to the zoom
+// and snapped so lines stay fixed in space), then cells that grow geometrically out to ~7× the camera distance,
+// fading to black so it reaches the horizon without a visible edge. The vertex count never changes.
+const WELL_REACH = 168; // half-width of the sheet, in units of the inner cell size (≈ 7 × camera distance)
+let wellOffsets = null; // grid-line offsets from the centre, in inner-cell units
+// Vertex colours are linear; this matches the earlier look (#5a7bd6 at ~28% opacity) under additive blending.
+const WELL_COLOR = new THREE.Color(0x5a7bd6).multiplyScalar(0.11).toArray();
 function buildWell() {
   if (well) { scene.remove(well); well.geometry.dispose(); well.material.dispose(); well = null; }
   if (!$("well").checked || sys.particles || scen.id === "cluster") return;
-  const size = scen.camera.dist * 3, seg = lowPower ? 60 : 90;
-  const g = new THREE.PlaneGeometry(size, size, seg, seg);
+  const seg = lowPower ? 80 : 120, half = seg / 2, even = half / 2;
+  // find the growth ratio g so that `even` uniform cells + `half − even` growing cells reach WELL_REACH
+  const reach = (g) => { let x = even, step = 1; for (let k = even; k < half; k++) { step *= g; x += step; } return x; };
+  let lo = 1, hi = 2;
+  for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; reach(mid) < WELL_REACH ? (lo = mid) : (hi = mid); }
+  wellOffsets = [0];
+  let x = 0, step = 1;
+  for (let k = 1; k <= half; k++) { if (k > even) step *= lo; x += step; wellOffsets.push(x); }
+  const g = new THREE.PlaneGeometry(1, 1, seg, seg);
   g.rotateX(-Math.PI / 2);
-  well = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x5a7bd6, wireframe: true, transparent: true, opacity: 0.28 }));
+  g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
+  well = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, wireframe: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   well.frustumCulled = false;
+  well.userData.seg = seg;
   scene.add(well);
   grid.visible = false;
 }
 function updateWell() {
   if (!well) return;
-  const pos = well.geometry.attributes.position;
+  const pos = well.geometry.attributes.position, col = well.geometry.attributes.color;
+  const seg = well.userData.seg, half = seg / 2;
+  // inner cell size: ~1/24 of the camera distance, snapped to a power of two so the pattern is stable
+  const camDist = camera.position.distanceTo(controls.target);
+  const cell = Math.pow(2, Math.round(Math.log2(camDist / 24)));
+  const cx = Math.round(controls.target.x / cell) * cell, cz = Math.round(controls.target.z / cell) * cell;
+  const R = WELL_REACH * cell;
   const d = scen.camera.dist, soft = d * 0.06, A = d * d * 0.02, maxDepth = d * 0.9;
   const Mtot = sys.bodies.reduce((a, b) => a + b.m, 0) || 1;
   // same reference frame as the drawn bodies (e.g. relative to Star A in the Kozai scenario)
   const B = sys.bodies.map((b) => [b.x - frameOff.x, -(b.y - frameOff.y), b.m / Mtot]); // three x, z
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), z = pos.getZ(i);
-    let phi = 0;
-    for (const [bx, bz, m] of B) phi += m / Math.sqrt((x - bx) ** 2 + (z - bz) ** 2 + soft * soft);
-    pos.setY(i, -Math.min(maxDepth, A * phi) + A / (d * 1.5));
+  const base = WELL_COLOR;
+  for (let iy = 0, i = 0; iy <= seg; iy++) {
+    const ky = iy - half, z = cz + Math.sign(ky) * wellOffsets[Math.abs(ky)] * cell;
+    for (let ix = 0; ix <= seg; ix++, i++) {
+      const kx = ix - half, x = cx + Math.sign(kx) * wellOffsets[Math.abs(kx)] * cell;
+      let phi = 0;
+      for (const [bx, bz, m] of B) phi += m / Math.sqrt((x - bx) ** 2 + (z - bz) ** 2 + soft * soft);
+      pos.setXYZ(i, x, -Math.min(maxDepth, A * phi) + A / (d * 1.5), z);
+      // fade towards the rim (additive blending: black = invisible)
+      const r = Math.hypot(x - cx, z - cz) / R;
+      const f = r < 0.35 ? 1 : r >= 1 ? 0 : 1 - (r - 0.35) / 0.65;
+      const ff = f * f * (3 - 2 * f);
+      col.setXYZ(i, base[0] * ff, base[1] * ff, base[2] * ff);
+    }
   }
   pos.needsUpdate = true;
+  col.needsUpdate = true;
 }
 
 // ---------- Osculating orbit ellipse (selected body, or the scenario's highlighted body) ----------
