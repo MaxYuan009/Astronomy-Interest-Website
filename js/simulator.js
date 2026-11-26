@@ -188,9 +188,7 @@ function load(id) {
   }
 
   const d = scen.camera.dist;
-  grid = new THREE.PolarGridHelper(d * 2.2, 12, 10, 96, 0x34407a, 0x1d2448);
-  grid.material.transparent = true;
-  grid.material.opacity = 0.55;
+  grid = makeRefGrid();
   scene.add(grid);
 
   comMarker = new THREE.Group();
@@ -246,6 +244,82 @@ function setView(elevDeg, dist, targetX = null) {
 }
 
 // ---------- Gravity well ("rubber sheet" analogy) ----------
+// Distance from the camera to the reference plane point under the view centre. Sizing the grid and the sheet by
+// this (not by the distance to the target) keeps them visible when the target sits above or below the plane.
+const _under = new THREE.Vector3();
+const planeDistance = () => camera.position.distanceTo(_under.set(controls.target.x, 0, controls.target.z));
+
+// ---------- Reference grid (polar rings + spokes) that follows the camera ----------
+// Rings stay centred on the system (or the frame body) and keep fixed radii in space; their spacing is a power of
+// two tied to the zoom. Only the parts within ~7 camera distances of the view centre are drawn, fading at the rim,
+// so the cost is fixed however far you zoom or pan.
+const GRID_MAX_RINGS = 48, GRID_ARC_SEG = 72, GRID_SPOKES = 12, GRID_SPOKE_SEG = 24;
+const GRID_RING = new THREE.Color(0x1d2448).multiplyScalar(0.55).toArray();
+const GRID_MAJOR = new THREE.Color(0x34407a).multiplyScalar(0.55).toArray();
+function makeRefGrid() {
+  const maxVerts = (GRID_MAX_RINGS * GRID_ARC_SEG + GRID_SPOKES * GRID_SPOKE_SEG) * 2;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(maxVerts * 3), 3));
+  g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(maxVerts * 3), 3));
+  g.setDrawRange(0, 0);
+  const lines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  lines.frustumCulled = false;
+  return lines;
+}
+const gridFade = (r) => {
+  const f = r < 0.35 ? 1 : r >= 1 ? 0 : 1 - (r - 0.35) / 0.65;
+  return f * f * (3 - 2 * f);
+};
+function updateRefGrid() {
+  if (!grid || !grid.visible) return;
+  const pos = grid.geometry.attributes.position.array, col = grid.geometry.attributes.color.array;
+  const camDist = planeDistance();
+  const R = 7 * camDist;
+  const step = Math.pow(2, Math.round(Math.log2((2 * R) / 40)));
+  const tx = controls.target.x, tz = controls.target.z, t = Math.hypot(tx, tz), th0 = Math.atan2(tz, tx);
+  let n = 0;
+  const vert = (x, z, c) => {
+    const f = gridFade(Math.hypot(x - tx, z - tz) / R);
+    pos[n * 3] = x; pos[n * 3 + 1] = 0; pos[n * 3 + 2] = z;
+    col[n * 3] = c[0] * f; col[n * 3 + 1] = c[1] * f; col[n * 3 + 2] = c[2] * f;
+    n++;
+  };
+  // rings: the arc of each circle that lies inside the disc of radius R around the view centre
+  const k0 = Math.max(1, Math.ceil((t - R) / step)), k1 = Math.min(k0 + GRID_MAX_RINGS - 1, Math.floor((t + R) / step));
+  for (let k = k0; k <= k1; k++) {
+    const rho = k * step;
+    let a0 = -Math.PI, a1 = Math.PI;
+    if (t + rho > R && t > 0) {
+      const c = (rho * rho + t * t - R * R) / (2 * rho * t);
+      if (c >= 1) continue;
+      const half = Math.acos(Math.max(-1, c));
+      a0 = th0 - half; a1 = th0 + half;
+    }
+    const color = k % 4 === 0 ? GRID_MAJOR : GRID_RING;
+    for (let j = 0; j < GRID_ARC_SEG; j++) {
+      const b0 = a0 + ((a1 - a0) * j) / GRID_ARC_SEG, b1 = a0 + ((a1 - a0) * (j + 1)) / GRID_ARC_SEG;
+      vert(rho * Math.cos(b0), rho * Math.sin(b0), color);
+      vert(rho * Math.cos(b1), rho * Math.sin(b1), color);
+    }
+  }
+  // spokes: the part of each ray from the centre that crosses the disc
+  for (let s = 0; s < GRID_SPOKES; s++) {
+    const ang = (s / GRID_SPOKES) * Math.PI * 2, dx = Math.cos(ang), dz = Math.sin(ang);
+    const p = tx * dx + tz * dz, perp2 = t * t - p * p;
+    if (perp2 >= R * R) continue;
+    const h = Math.sqrt(R * R - perp2), r0 = Math.max(0, p - h), r1 = p + h;
+    if (r1 <= 0) continue;
+    for (let j = 0; j < GRID_SPOKE_SEG; j++) {
+      const ra = r0 + ((r1 - r0) * j) / GRID_SPOKE_SEG, rb = r0 + ((r1 - r0) * (j + 1)) / GRID_SPOKE_SEG;
+      vert(ra * dx, ra * dz, GRID_MAJOR);
+      vert(rb * dx, rb * dz, GRID_MAJOR);
+    }
+  }
+  grid.geometry.setDrawRange(0, n);
+  grid.geometry.attributes.position.needsUpdate = true;
+  grid.geometry.attributes.color.needsUpdate = true;
+}
+
 // The sheet follows the camera: an even grid around the point the camera looks at (spacing scaled to the zoom
 // and snapped so lines stay fixed in space), then cells that grow geometrically out to ~7× the camera distance,
 // fading to black so it reaches the horizon without a visible edge. The vertex count never changes.
@@ -278,7 +352,7 @@ function updateWell() {
   const pos = well.geometry.attributes.position, col = well.geometry.attributes.color;
   const seg = well.userData.seg, half = seg / 2;
   // inner cell size: ~1/24 of the camera distance, snapped to a power of two so the pattern is stable
-  const camDist = camera.position.distanceTo(controls.target);
+  const camDist = planeDistance();
   const cell = Math.pow(2, Math.round(Math.log2(camDist / 24)));
   const cx = Math.round(controls.target.x / cell) * cell, cz = Math.round(controls.target.z / cell) * cell;
   const R = WELL_REACH * cell;
@@ -765,7 +839,7 @@ function tick() {
     updateFrame();
     updateVisuals();
     updateOrbitLine();
-    if (frame % 2 === 0) updateWell();
+    if (frame % 2 === 0) { updateWell(); updateRefGrid(); }
     updateLabels();
     if (frame % 15 === 0) updateReadout();
   }
@@ -819,7 +893,7 @@ window.addEventListener("keydown", (e) => {
 });
 
 // automated-check hook
-window.__sim = { load, get sys() { return sys; }, get scen() { return scen; }, setMode, get lowPower() { return lowPower; }, get well() { return well; }, frameOff };
+window.__sim = { load, get sys() { return sys; }, get scen() { return scen; }, setMode, get lowPower() { return lowPower; }, get well() { return well; }, get grid() { return grid; }, camera, controls, frameOff };
 
 resize();
 load("solar");
