@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creator Studio — Ad Astra</title>
+  <meta name="description" content="Design your own constellation, galaxy or solar system, write its myth, and share it with your class." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.min.js",
+        "three/addons/controls/OrbitControls.js": "./vendor/three/OrbitControls.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <h1>Creator Studio</h1>
+      <p><span class="latin">Fac aliquid novum!</span> (“Make something new!”) Design a constellation, galaxy or solar system, give it a Latin name, write its myth, and share it in the <a href="forum.html">Star Forum</a>.</p>
+      <p class="callout" id="demoNote" hidden><b>Demo mode:</b> the forum isn’t connected to a server yet, so sharing works only on this device. Perfect for trying it out!</p>
+    </header>
+
+    <div class="btn-row" role="tablist">
+      <button class="btn active" data-kind="constellation">✨ Constellation</button>
+      <button class="btn" data-kind="galaxy">🌌 Galaxy</button>
+      <button class="btn" data-kind="system">🪐 Solar system</button>
+    </div>
+    <p id="remixBanner" class="callout" hidden></p>
+
+    <section class="studio">
+      <div>
+        <div class="studio-stage">
+          <canvas id="conCanvas" aria-label="Constellation drawing area"></canvas>
+          <canvas id="sysCanvas" hidden aria-label="Solar system preview"></canvas>
+          <div id="galaxyStage" hidden></div>
+          <div class="toast" id="toast" hidden></div>
+        </div>
+        <p id="stageHint" class="stage-hint"></p>
+
+        <div id="constellationControls" class="card">
+          <div class="btn-row">
+            <button class="btn active" data-mode="free">✏️ Freeform</button>
+            <button class="btn" data-mode="real">🔭 Use real stars</button>
+            <button class="btn" id="newPatch" hidden>New patch of sky</button>
+          </div>
+          <div id="brightnessRow">
+            <label class="control" for="brightness">Brightness of new stars</label>
+            <select id="brightness">
+              <option value="0.5">Very bright</option>
+              <option value="1.8">Bright</option>
+              <option value="3" selected>Medium</option>
+              <option value="4.3">Faint</option>
+            </select>
+          </div>
+          <div class="btn-row" style="margin-top:0.7rem">
+            <button class="btn" id="undo">↶ Undo</button>
+            <button class="btn" id="liftPen">✋ Lift pen</button>
+            <button class="btn" id="clearCon">Clear</button>
+            <small id="conCount" style="align-self:center;color:var(--muted)"></small>
+          </div>
+        </div>
+
+        <div id="galaxyControls" class="card" hidden>
+          <label class="control" for="gType">Galaxy type</label>
+          <select id="gType"></select>
+          <label class="control" for="gArms">Spiral arms <output></output></label>
+          <input type="range" id="gArms" min="1" max="6" step="1" />
+          <label class="control" for="gPitch">How open the arms are <output></output></label>
+          <input type="range" id="gPitch" min="5" max="35" step="1" />
+          <label class="control" for="gBulge">Central bulge <output></output></label>
+          <input type="range" id="gBulge" min="0" max="0.6" step="0.01" />
+          <label class="control" for="gBar">Bar length <output></output></label>
+          <input type="range" id="gBar" min="0" max="4" step="0.1" />
+          <label class="control" for="gHii">Star-forming nebulae <output></output></label>
+          <input type="range" id="gHii" min="0" max="0.15" step="0.01" />
+          <label class="check"><input type="checkbox" id="gDust" /> Dust lanes</label>
+          <p style="margin:0.8rem 0 0.3rem;font-size:0.85rem">Colours</p>
+          <div class="btn-row" id="gTints"></div>
+        </div>
+
+        <div id="systemControls" class="card" hidden>
+          <label class="control" for="starMass">Your star <output id="starMassOut"></output></label>
+          <input type="range" id="starMass" min="0.08" max="3" step="0.01" value="1" />
+          <p style="font-size:0.8rem;margin:0.2rem 0 0.6rem">Small stars are cool and red; big stars are hot and blue-white.</p>
+          <div id="planetRows"></div>
+          <div class="btn-row" style="margin-top:0.7rem">
+            <button class="btn" id="addPlanet">＋ Add planet</button>
+            <button class="btn" id="testStability">🧪 Test stability</button>
+            <button class="btn" id="open3d">Open in 3D simulator ↗</button>
+          </div>
+          <p id="stability" style="font-size:0.88rem"></p>
+        </div>
+      </div>
+
+      <aside>
+        <div class="card">
+          <h3>Name &amp; myth</h3>
+          <label class="control" for="title">Name</label>
+          <input type="text" id="title" maxlength="40" placeholder="e.g. The Lost Lantern" />
+          <label class="control" for="latin">Latin name (optional)</label>
+          <input type="text" id="latin" maxlength="40" placeholder="e.g. Lucerna" />
+          <details class="latin-helper">
+            <summary>Help me make a Latin name</summary>
+            <div class="coord-row">
+              <select id="latinNoun" aria-label="Latin word"></select>
+              <select id="latinAdj" aria-label="Describing word"></select>
+            </div>
+            <p id="latinPreview" style="font-size:0.85rem"></p>
+          </details>
+          <label class="control" for="myth">Myth <output id="mythCount"></output></label>
+          <textarea id="myth" maxlength="1500" rows="7" placeholder="Long ago…"></textarea>
+          <div class="btn-row prompts">
+            <button class="btn" data-prompt="Long ago, before there were stars in this part of the sky,">Start: “Long ago…”</button>
+            <button class="btn" data-prompt="Who was it? It was">Who was it?</button>
+            <button class="btn" data-prompt="It was placed in the sky because">Why is it in the sky?</button>
+            <button class="btn" data-prompt="Ever since then, people who see it remember that">What lesson does it teach?</button>
+          </div>
+          <p style="font-size:0.78rem">Keep it safe: don’t include real names, schools, addresses or contact details.</p>
+        </div>
+
+        <div id="safety" class="callout"></div>
+
+        <div class="card">
+          <h3>Save &amp; share</h3>
+          <div id="classPickRow" hidden>
+            <label class="control" for="classPick">Share with class</label>
+            <select id="classPick"></select>
+          </div>
+          <div class="btn-row" style="margin-top:0.5rem">
+            <button class="btn" id="saveDraft">💾 Save on this device</button>
+            <button class="btn primary" id="share" disabled>🚀 Share with my class</button>
+          </div>
+          <p id="shareHint" style="font-size:0.82rem"></p>
+          <div id="shareResult" style="font-size:0.88rem"></div>
+          <h3 style="margin-top:1rem">My drafts</h3>
+          <ul class="fact-list" id="drafts"></ul>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script src="js/nav.js"></script>
+  <script src="js/data/sky-data.js"></script>
+  <script src="vendor/supabase/supabase.js"></script>
+  <script type="module" src="js/create.js"></script>
+</body>
+</html>

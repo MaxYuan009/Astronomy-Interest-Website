@@ -1,0 +1,14 @@
+{
+  "name": "ad-astra",
+  "private": true,
+  "description": "Ad Astra: an astronomy, Latin and mythology education website",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build:allowlist": "node tools/build_allowlist.mjs",
+    "sync:functions": "node tools/sync_shared.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.0"
+  }
+}

@@ -316,3 +316,40 @@ export const SCENARIOS = [
     },
   },
 ];
+
+// A solar system made in the Creator Studio: { starMass, planets: [{ name, a, mass (Earth masses), e, i, color, moons }] }
+export function customSystemScenario(d, title = "My solar system") {
+  const amax = Math.max(1, ...d.planets.map((p) => p.a * (1 + p.e)));
+  return {
+    id: "custom",
+    label: title.length > 24 ? title.slice(0, 23) + "…" : title,
+    units: UNITS.solar,
+    info: `<b>${title.replace(/[<>&]/g, "")}</b>, made in the Creator Studio. Every planet now feels every other planet’s gravity. Does your system stay stable, or do planets get thrown out?`,
+    launch: true,
+    realScale: true,
+    speed: Math.max(0.1, Math.sqrt(amax ** 3 / d.starMass) / 12),
+    sizeScale: Math.max(0.5, amax / 6),
+    trailMax: 500,
+    camera: { dist: amax * 2.2, elev: 35 },
+    build() {
+      const sys = new System(UNITS.solar);
+      const M = d.starMass;
+      sys.add(star(M, "Star", { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 }));
+      d.planets.forEach((p, k) => {
+        const m = p.mass * MEARTH;
+        const el = { a: p.a, e: p.e, i: p.i, node: (k * 67) % 360, peri: (k * 137.5) % 360, M: (k * 97) % 360 };
+        const s = stateFromElements(el, sys.G * (M + m));
+        const physR = 4.26e-5 * Math.cbrt(p.mass) * (p.mass > 50 ? 0.6 : 1);
+        const planet = sys.add({ name: p.name || `Planet ${k + 1}`, m, ...s, color: p.color, physR });
+        // moons well inside the planet's Hill sphere so they stay bound
+        const hill = p.a * (1 - p.e) * Math.cbrt(m / (3 * M));
+        for (let j = 0; j < (p.moons || 0); j++) {
+          const ms = stateFromElements({ a: hill * (0.25 + 0.1 * j), e: 0, i: 0, node: 0, peri: 0, M: j * 120 }, sys.G * (m + 1e-9));
+          sys.add({ m: 1e-9, x: planet.x + ms.x, y: planet.y + ms.y, z: planet.z + ms.z, vx: planet.vx + ms.vx, vy: planet.vy + ms.vy, vz: planet.vz + ms.vz, color: "#dddddd", physR: 1e-6, size: 0.006 * Math.max(0.5, amax / 6) });
+        }
+      });
+      sys.recentre();
+      return { sys };
+    },
+  };
+}

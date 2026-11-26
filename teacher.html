@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Teacher Dashboard — Ad Astra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.min.js",
+        "three/addons/controls/OrbitControls.js": "./vendor/three/OrbitControls.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <h1>Teacher Dashboard</h1>
+      <p>Create a class, give your students its code, and approve their creations before classmates can see them. Automatic checks block rude words, personal details and hate symbols, and flag anything worth a second look. <a href="safety.html">How moderation works</a></p>
+      <p class="callout" id="demoNote" hidden><b>Demo mode:</b> nothing is sent to a server; accounts and creations live only in this browser. See <code>supabase/README.md</code> to set up the real forum.</p>
+    </header>
+    <div id="main"></div>
+  </main>
+  <script src="js/nav.js"></script>
+  <script src="vendor/supabase/supabase.js"></script>
+  <script type="module" src="js/teacher.js"></script>
+</body>
+</html>

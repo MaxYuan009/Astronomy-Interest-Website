@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { orbitalElements } from "./nbody.js";
-import { SCENARIOS, LAUNCH_MASSES, starColor } from "./sim-scenarios.js";
+import { SCENARIOS, LAUNCH_MASSES, starColor, customSystemScenario } from "./sim-scenarios.js";
 
 const $ = (id) => document.getElementById(id);
 const lowPower = matchMedia("(pointer: coarse)").matches || (navigator.hardwareConcurrency || 4) <= 4;
@@ -861,6 +861,12 @@ function resize() {
 new ResizeObserver(resize).observe(stage);
 
 // ---------- UI wiring ----------
+// A solar system sent from the Creator Studio (simulator.html?custom=1)
+const custom = (() => {
+  if (!new URLSearchParams(location.search).has("custom")) return null;
+  try { return JSON.parse(localStorage.getItem("adastra.customSystem")); } catch { return null; }
+})();
+if (custom?.data?.planets?.length) SCENARIOS.unshift(customSystemScenario(custom.data, custom.title || "My solar system"));
 SCENARIOS.forEach((s) => {
   const b = document.createElement("button");
   b.className = "btn";
@@ -896,5 +902,5 @@ window.addEventListener("keydown", (e) => {
 window.__sim = { load, get sys() { return sys; }, get scen() { return scen; }, setMode, get lowPower() { return lowPower; }, get well() { return well; }, get grid() { return grid; }, camera, controls, frameOff };
 
 resize();
-load("solar");
+load(SCENARIOS[0].id === "custom" ? "custom" : "solar");
 tick();

@@ -15,6 +15,10 @@ Ad Astra is an interactive community-education website about the night sky, buil
 | `tonight.html` | **Sky Tonight**: the real sky for any place and time as an all-sky dome. It uses your location or a city and shows constellations, ~5,000 stars, the Moon (with its phase) and all planets, plus twilight colours, light-pollution and moonlight dimming, and a time-lapse. The night summary gives sunset, darkness and sunrise, moonrise and moonset, and when each planet is visible. Click anything to identify it. Positions are computed in the browser (`js/ephemeris.js`) and agree with PyEphem to a few arcminutes. |
 | `learn.html` | **Learn & Latin**: six lessons (from the scale of the universe to the Big Bang), the planets' Latin names and myths, the days of the week, a searchable Latin/Greek glossary, and a 10-question quiz. |
 | `community.html` | **Community Sky**: the current Moon phase, constellations in season, a meteor-shower calendar, a personal observing log (saved in the browser, exportable to CSV) and outreach and classroom activity ideas. |
+| `create.html` | **Creator Studio**: design your own constellation (freeform, or by joining real stars in a patch of sky), galaxy (live 3D preview) or solar system (animated preview, an N-body stability test, and "open in 3D simulator"). A Latin-name helper suggests names with correct genitives, guided prompts help with writing the myth, and a live safety panel shows what to fix before sharing. Drafts are saved on the device. |
+| `forum.html` | **Star Forum**: class and public galleries of students' creations, with stars, kind preset comments, reporting and remixing. Students join with a teacher's class code and get a generated star name and secret words (no email or real name). |
+| `teacher.html` | **Teacher dashboard**: create classes and codes, manage the roster (new secret words, remove), and approve or send back creations, with automatic flags and student reports highlighted. The site admin also approves teacher accounts and the public gallery. |
+| `safety.html` | Forum rules for kids, how moderation works, and a **draft** privacy notice to be reviewed before launch. |
 
 ## Running locally
 
@@ -46,12 +50,38 @@ js/ephemeris.js            Sun, Moon and planet positions, sidereal time, alt/az
 js/tonight.js              Sky Tonight dome view and night summary
 js/learn.js                Glossary and quiz
 js/community.js            Moon phase, meteor showers, observing log
+js/create.js, js/forum.js, js/teacher.js   Creator Studio, Star Forum and teacher dashboard
+js/forum/api.js            Forum data layer: Supabase backend, or demo mode in the browser
+js/forum/config.js         Supabase URL + public key (empty = demo mode)
+js/forum/render.js         Drawing creations (constellations, galaxy thumbnails, solar systems)
+js/forum/words.js          Generated star names, secret words, preset comment phrases
+js/safety/                 Text, shape and format checks shared by browser and server
+js/galaxy-core.js          Galaxy generator and compact 3D viewer (shared by the explorer, studio and forum)
+supabase/                  Database migration, Edge Functions and setup guide (supabase/README.md)
+tests/                     Safety, database and sync tests (npm test)
 js/data/galaxies.js        Galaxy presets and facts
 js/data/sky-data.js        Generated: stars, constellation lines and boundaries (do not edit)
 js/data/constellation-lore.js  Meanings, origins, myths, science and star-name etymologies for all 88
 tools/build_sky_data.py    Regenerates sky-data.js from the d3-celestial data files
 vendor/three/              Three.js r160 (MIT licence), bundled so the site works offline
 ```
+
+## Star Forum setup
+
+The forum works straight away in **demo mode** (everything stays in one browser). To make it a real shared forum
+for classes, follow [`supabase/README.md`](supabase/README.md): create a free Supabase project, run the migration,
+deploy four Edge Functions and paste the project URL and public key into `js/forum/config.js`.
+
+## Tests
+
+```bash
+npm install
+npm test
+```
+
+This checks the safety filters (including that all 88 real constellations and every word on the site pass), the
+database security rules (in PGlite) and that the server's copy of the safety code is up to date. The Edge Function
+tests run with Deno; see `supabase/README.md`.
 
 ## Ideas for next steps
 
@@ -72,4 +102,4 @@ python3 tools/build_sky_data.py package/data > js/data/sky-data.js
 
 ## Credits
 
-Three.js © three.js authors (MIT). Sky data © Olaf Frohn, d3-celestial (BSD-3-Clause). Astronomical values are rounded, commonly cited figures intended for education.
+Three.js © three.js authors (MIT). Sky data © Olaf Frohn, d3-celestial (BSD-3-Clause). Profanity matching by obscenity © Joseph Liu (MIT). Supabase client © Supabase (MIT). Astronomical values are rounded, commonly cited figures intended for education.
