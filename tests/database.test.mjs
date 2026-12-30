@@ -9,7 +9,8 @@ import { fileURLToPath } from "url";
 import { PGlite } from "@electric-sql/pglite";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const migration = fs.readFileSync(path.join(root, "supabase/migrations/20261126000000_star_forum.sql"), "utf8");
+const migDir = path.join(root, "supabase/migrations");
+const migrations = fs.readdirSync(migDir).filter((f) => f.endsWith(".sql")).sort().map((f) => fs.readFileSync(path.join(migDir, f), "utf8"));
 
 const SUPABASE_STUB = `
   create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
@@ -20,7 +21,8 @@ const SUPABASE_STUB = `
   grant usage on schema auth to anon, authenticated, service_role;
   grant execute on function auth.uid() to anon, authenticated;
   -- Supabase's default privileges: new tables and functions are granted to these roles (the migration revokes them)
-  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+  -- (newer projects don't grant service_role table access by default, so neither does this stand-in)
+  alter default privileges in schema public grant all on tables to anon, authenticated;
   alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 `;
 
@@ -41,7 +43,7 @@ async function superuser(sql, params = []) { await db.exec("reset role"); return
 test.before(async () => {
   db = new PGlite();
   await db.exec(SUPABASE_STUB);
-  await db.exec(migration);
+  for (const m of migrations) await db.exec(m);
   // admin + two teachers sign up through normal auth (trigger makes them teacher_pending)
   for (const who of ["admin", "teacher", "teacher2", "pending"]) {
     ids[who] = uuid();
@@ -169,4 +171,12 @@ test("profiles stay private between students", async () => {
   const rows = await as(ids.s2, `select display_name from public.profiles`);
   assert.deepEqual(rows.map((r) => r.display_name), ["Brave Comet s2"]);
   await fails(as(ids.s2, `select email from auth.users`), /permission denied/);
+});
+
+test("the Edge Functions' service_role can read and write every forum table", async () => {
+  for (const t of ["classes", "profiles", "creations", "reactions", "comments", "reports", "rate_limits"]) {
+    const [r] = await superuser(`select has_table_privilege('service_role', 'public.${t}', 'SELECT') s, has_table_privilege('service_role', 'public.${t}', 'INSERT') i,
+      has_table_privilege('service_role', 'public.${t}', 'UPDATE') u, has_table_privilege('service_role', 'public.${t}', 'DELETE') d`);
+    assert.deepEqual(r, { s: true, i: true, u: true, d: true }, t);
+  }
 });

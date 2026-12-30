@@ -558,3 +558,6 @@ footer .latin { font-size: 1rem; }
 .review-card { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 1rem; }
 .review-card canvas { width: 220px; height: 220px; border-radius: 10px; }
 @media (max-width: 640px) { .review-card { grid-template-columns: 1fr; } .review-card canvas { width: 100%; height: auto; aspect-ratio: 1; } }
+.mini-gallery { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.mini-tile { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 0.6rem; align-items: center; padding: 0.5rem; border: 1px solid var(--border); border-radius: 10px; background: rgba(0, 0, 0, 0.2); }
+.mini-tile canvas { width: 72px; height: 72px; border-radius: 8px; }

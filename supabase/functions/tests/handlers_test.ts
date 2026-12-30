@@ -36,6 +36,7 @@ Deno.test("join-class creates a student with a generated star name and no person
   assertEquals(prof.role, "student");
   assertEquals(prof.class_id, "classA");
   assertEquals(db.users[prof.id].app_metadata.role, "student");
+  assertEquals(db.tables.profiles.filter((p) => p.id === prof.id).length, 1, "the trigger's default profile is replaced, not duplicated");
 });
 
 Deno.test("join-class rejects wrong or closed codes and rate-limits guessing", async () => {

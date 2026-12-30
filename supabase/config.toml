@@ -1,10 +1,18 @@
 # Minimal Supabase CLI config for the Star Forum (run `supabase init` for the full file if you need other settings).
 project_id = "ad-astra"
 
-# These two are called before a child has an account, so they can't require a signed-in user.
-# They protect themselves with rate limits instead.
+# Supabase's built-in JWT check doesn't work with the new JWT signing keys that newer projects use, so it's off
+# for every function. Each function checks who is calling itself:
+#   join-class, student-login → called before a child has an account; protected by rate limits instead
+#   submit-creation, manage-student → verify the caller's session with auth.getUser() (see _shared/http.ts)
 [functions.join-class]
 verify_jwt = false
 
 [functions.student-login]
+verify_jwt = false
+
+[functions.submit-creation]
+verify_jwt = false
+
+[functions.manage-student]
 verify_jwt = false
