@@ -31,11 +31,13 @@ export async function callerOf(req: Request) {
 export const clientIp = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
 
 // Allow at most `max` events per `minutes` for a key (stored in public.rate_limits, service role only).
+// Fails closed: if the attempt can't be counted or recorded, the request is refused.
 export async function rateLimit(admin: SupabaseClient, key: string, max: number, minutes: number) {
   const since = new Date(Date.now() - minutes * 60_000).toISOString();
-  const { count } = await admin.from("rate_limits").select("key", { count: "exact", head: true }).eq("key", key).gte("at", since);
-  if ((count ?? 0) >= max) return false;
-  await admin.from("rate_limits").insert({ key });
+  const { count, error } = await admin.from("rate_limits").select("key", { count: "exact", head: true }).eq("key", key).gte("at", since);
+  if (error || count === null || count === undefined || count >= max) return false;
+  const { error: insertError } = await admin.from("rate_limits").insert({ key });
+  if (insertError) return false;
   if (Math.random() < 0.02) await admin.from("rate_limits").delete().lt("at", new Date(Date.now() - 2 * 86_400_000).toISOString());
   return true;
 }

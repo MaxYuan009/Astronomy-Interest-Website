@@ -13,8 +13,8 @@ Follow these steps (about 20 minutes) to make it a real, shared forum. An adult 
 
 ## 2. Create the database tables and security rules
 
-Either paste the contents of `supabase/migrations/20261126000000_star_forum.sql` into **SQL Editor → New query** and run it,
-or use the Supabase CLI from the repository root:
+Either paste the contents of each file in `supabase/migrations/` into **SQL Editor → New query** and run them in order
+(oldest first), or use the Supabase CLI from the repository root:
 
 ```bash
 npx supabase login
@@ -35,6 +35,9 @@ npx supabase secrets set ALLOWED_ORIGIN=https://yourname.github.io
 All four are deployed with Supabase's built-in JWT check turned off (see `config.toml`), because that check doesn't
 support the new JWT signing keys. `join-class` and `student-login` are called before a child has an account and
 rate-limit themselves; `submit-creation` and `manage-student` verify the caller's session themselves.
+
+**Teacher sign-up emails:** Supabase's built-in email service only sends a few emails per hour and is meant for testing.
+Before many teachers sign up, add your own email provider under **Authentication → Emails → SMTP Settings**.
 
 ## 4. Connect the website
 

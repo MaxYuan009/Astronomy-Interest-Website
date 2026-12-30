@@ -14,6 +14,8 @@ class Query implements PromiseLike<any> {
     return this;
   }
   insert(row: Row | Row[]) { this.op = "insert"; this.rows = Array.isArray(row) ? row : [row]; return this; }
+  private upsertKey: string | null = null;
+  upsert(row: Row | Row[], opts: { onConflict: string }) { this.insert(row); this.upsertKey = opts.onConflict; return this; }
   delete() { this.op = "delete"; return this; }
   eq(c: string, v: any) { this.filters.push((r) => r[c] === v); return this; }
   ilike(c: string, v: string) { this.filters.push((r) => String(r[c]).toLowerCase() === String(v).toLowerCase()); return this; }
@@ -23,6 +25,12 @@ class Query implements PromiseLike<any> {
     const t = (this.db.tables[this.table] ??= []);
     if (this.op === "insert") {
       if (this.db.failInsert === this.table) return { data: null, error: { message: "insert failed" } };
+      if (this.upsertKey) {
+        const k = this.upsertKey;
+        this.db.tables[this.table] = t.filter((r) => !this.rows.some((n) => n[k] === r[k]));
+        (this.db.tables[this.table]).push(...this.rows);
+        return { data: null, error: null };
+      }
       const added = this.rows.map((r) => ({ id: crypto.randomUUID(), at: new Date().toISOString(), ...r }));
       t.push(...added);
       return { data: this.returning ? added : null, error: null };
@@ -46,6 +54,8 @@ export class FakeDb {
       createUser: async (o: { email: string; password: string; app_metadata: Row }) => {
         const id = crypto.randomUUID();
         this.users[id] = { id, email: o.email, password: o.password, app_metadata: o.app_metadata };
+        // like Supabase: the sign-up trigger runs before the app_metadata marker is saved
+        (this.tables.profiles ??= []).push({ id, role: "teacher_pending", display_name: "Teacher", class_id: null });
         return { data: { user: { id, email: o.email } }, error: null };
       },
       deleteUser: async (id: string) => {

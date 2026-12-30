@@ -3,6 +3,6 @@
 // After setting up Supabase (see supabase/README.md), paste your project URL and its public "anon" key here.
 // The anon key is designed to be public: the database's row-level security rules decide what anyone can do.
 export const FORUM_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://rbvaseywnuqohbpvehdk.supabase.co",
+  supabaseAnonKey: "sb_publishable_ajC2I3PXFGV3TglYNe6JAA_Px_KUvjv",
 };

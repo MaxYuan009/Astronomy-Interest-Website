@@ -26,9 +26,15 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   const secret = makeSecretWords();
   const email = `${crypto.randomUUID()}@students.ad-astra.invalid`;
   const { data: created, error } = await admin.auth.admin.createUser({ email, password: secret, email_confirm: true, app_metadata: { role: "student" } });
-  if (error || !created.user) return json({ error: "Could not create your account. Please try again." }, 500);
-  const { error: pErr } = await admin.from("profiles").insert({ id: created.user.id, role: "student", display_name: starName, class_id: cls.id });
+  if (error || !created.user) {
+    console.error("join-class: createUser failed:", error?.message ?? "no user returned");
+    return json({ error: "Could not create your account. Please try again." }, 500);
+  }
+  // Upsert, not insert: Supabase Auth saves the user before adding the app_metadata "student" marker, so the
+  // sign-up trigger may already have made a default (teacher_pending) profile for this account. Overwrite it.
+  const { error: pErr } = await admin.from("profiles").upsert({ id: created.user.id, role: "student", display_name: starName, class_id: cls.id }, { onConflict: "id" });
   if (pErr) {
+    console.error("join-class: profile insert failed:", pErr.message);
     await admin.auth.admin.deleteUser(created.user.id);
     return json({ error: "Could not create your account. Please try again." }, 500);
   }
