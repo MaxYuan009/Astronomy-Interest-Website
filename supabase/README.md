@@ -32,8 +32,9 @@ npx supabase secrets set ALLOWED_ORIGIN=https://yourname.github.io
 ```
 
 `ALLOWED_ORIGIN` limits which website may call the functions. Use the origin only (no path).
-`join-class` and `student-login` are deployed without JWT verification (see `config.toml`) because children call them
-before they have an account. They rate-limit themselves instead.
+All four are deployed with Supabase's built-in JWT check turned off (see `config.toml`), because that check doesn't
+support the new JWT signing keys. `join-class` and `student-login` are called before a child has an account and
+rate-limit themselves; `submit-creation` and `manage-student` verify the caller's session themselves.
 
 ## 4. Connect the website
 
