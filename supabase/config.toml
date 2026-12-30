@@ -1,0 +1,10 @@
+# Minimal Supabase CLI config for the Star Forum (run `supabase init` for the full file if you need other settings).
+project_id = "ad-astra"
+
+# These two are called before a child has an account, so they can't require a signed-in user.
+# They protect themselves with rate limits instead.
+[functions.join-class]
+verify_jwt = false
+
+[functions.student-login]
+verify_jwt = false

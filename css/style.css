@@ -503,3 +503,58 @@ footer .latin { font-size: 1rem; }
 .mini-chart { width: 100%; height: 110px; display: block; background: rgba(0, 0, 0, 0.3); border-radius: 8px; border: 1px solid var(--border); }
 .viewer-stage .hud-top { z-index: 2; }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ---------- Creator Studio & Star Forum ---------- */
+.studio { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; padding-top: 1rem; }
+.studio > * { min-width: 0; }
+@media (max-width: 900px) { .studio { grid-template-columns: 1fr; } }
+.studio aside { display: grid; gap: 1rem; }
+.studio-stage { position: relative; aspect-ratio: 1 / 1; max-height: 72vh; width: 100%; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); background: #000; }
+.studio-stage canvas, .studio-stage #galaxyStage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+.studio-stage #galaxyStage canvas { position: static; cursor: grab; }
+.studio-stage [hidden] { display: none !important; }
+.stage-hint { color: var(--muted); font-size: 0.85rem; margin: 0.4rem 0 0.8rem; }
+.toast { position: absolute; left: 50%; bottom: 0.8rem; transform: translateX(-50%); background: rgba(5, 6, 15, 0.92); border: 1px solid var(--gold); color: var(--text); padding: 0.4rem 0.9rem; border-radius: 999px; font-size: 0.85rem; z-index: 2; }
+.callout.safe { border-left-color: #5fd38d; background: rgba(95, 211, 141, 0.1); }
+.callout.unsafe { border-left-color: var(--rose); background: rgba(255, 143, 177, 0.1); }
+.callout ul { margin: 0.3rem 0 0; padding-left: 1.1rem; }
+.prompts .btn { font-size: 0.78rem; padding: 0.3rem 0.7rem; }
+.latin-helper { margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+.latin-helper summary { cursor: pointer; color: var(--blue); }
+.planet-row { padding: 0.8rem 0.9rem; margin-bottom: 0.7rem; box-shadow: none; }
+.planet-head { display: flex; gap: 0.5rem; align-items: center; }
+.planet-head input { flex: 1; }
+.swatches { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.6rem; }
+.swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
+.swatch.active { border-color: #fff; }
+
+.forum-bar { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: flex-start; }
+.account { min-width: min(100%, 360px); }
+.gallery { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); margin-top: 1rem; }
+.creation-card { padding: 0; overflow: hidden; cursor: pointer; transition: transform 0.2s, border-color 0.2s; text-align: left; color: inherit; font: inherit; }
+.creation-card:hover, .creation-card:focus-visible { transform: translateY(-3px); border-color: var(--gold); }
+.creation-card canvas { width: 100%; aspect-ratio: 4 / 3; display: block; }
+.creation-card .meta { padding: 0.7rem 0.9rem; }
+.creation-card h3 { font-size: 1rem; margin: 0 0 0.2rem; }
+.creation-card small { color: var(--muted); }
+.status { font-size: 0.72rem; padding: 0.1rem 0.5rem; border-radius: 999px; border: 1px solid var(--border); margin-left: 0.3rem; }
+.status.pending { color: var(--gold); border-color: var(--gold); }
+.status.approved { color: #5fd38d; border-color: #5fd38d; }
+.status.rejected, .status.hidden { color: var(--rose); border-color: var(--rose); }
+.modal { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.75); display: grid; place-items: center; padding: 1rem; }
+.modal[hidden] { display: none; }
+.modal-box { width: min(980px, 100%); max-height: 92vh; overflow-y: auto; background: var(--panel-solid); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.2rem; position: relative; }
+.modal-close { position: absolute; top: 0.6rem; right: 0.8rem; background: none; border: none; color: var(--muted); font-size: 1.6rem; cursor: pointer; }
+.modal-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.2rem; }
+@media (max-width: 760px) { .modal-grid { grid-template-columns: 1fr; } }
+.modal-view { position: relative; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #000; }
+.modal-view canvas, .modal-view > div { position: absolute; inset: 0; width: 100%; height: 100%; }
+.myth-text { white-space: pre-wrap; color: var(--text); }
+.phrase-btn { font-size: 0.78rem; padding: 0.25rem 0.65rem; }
+.flag { font-size: 0.82rem; padding: 0.3rem 0.6rem; border-radius: 8px; background: rgba(232, 195, 106, 0.12); border: 1px solid rgba(232, 195, 106, 0.4); margin: 0.25rem 0; }
+.flag.urgent { background: rgba(255, 107, 107, 0.18); border-color: #ff6b6b; color: #ffd0d0; font-weight: 600; }
+.secret-box { font-family: ui-monospace, monospace; font-size: 1.2rem; background: rgba(0, 0, 0, 0.4); border: 1px dashed var(--gold); border-radius: 10px; padding: 0.6rem 0.9rem; color: var(--gold); display: inline-block; margin: 0.3rem 0; }
+.class-code { font-family: ui-monospace, monospace; font-size: 1.5rem; letter-spacing: 0.2em; color: var(--gold); }
+.review-card { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 1rem; }
+.review-card canvas { width: 220px; height: 220px; border-radius: 10px; }
+@media (max-width: 640px) { .review-card { grid-template-columns: 1fr; } .review-card canvas { width: 100%; height: auto; aspect-ratio: 1; } }

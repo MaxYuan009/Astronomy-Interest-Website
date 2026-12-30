@@ -7,6 +7,7 @@ const PAGES = [
   { href: "tonight.html", label: "Sky Tonight" },
   { href: "learn.html", label: "Learn & Latin" },
   { href: "community.html", label: "Community" },
+  { href: "forum.html", label: "Star Forum" },
 ];
 
 function currentPage() {

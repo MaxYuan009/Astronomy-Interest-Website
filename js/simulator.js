@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { orbitalElements } from "./nbody.js";
-import { SCENARIOS, LAUNCH_MASSES, starColor } from "./sim-scenarios.js";
+import { SCENARIOS, LAUNCH_MASSES, starColor, customSystemScenario } from "./sim-scenarios.js";
 
 const $ = (id) => document.getElementById(id);
 const lowPower = matchMedia("(pointer: coarse)").matches || (navigator.hardwareConcurrency || 4) <= 4;
@@ -188,9 +188,7 @@ function load(id) {
   }
 
   const d = scen.camera.dist;
-  grid = new THREE.PolarGridHelper(d * 2.2, 12, 10, 96, 0x34407a, 0x1d2448);
-  grid.material.transparent = true;
-  grid.material.opacity = 0.55;
+  grid = makeRefGrid();
   scene.add(grid);
 
   comMarker = new THREE.Group();
@@ -246,30 +244,139 @@ function setView(elevDeg, dist, targetX = null) {
 }
 
 // ---------- Gravity well ("rubber sheet" analogy) ----------
+// Distance from the camera to the reference plane point under the view centre. Sizing the grid and the sheet by
+// this (not by the distance to the target) keeps them visible when the target sits above or below the plane.
+const _under = new THREE.Vector3();
+const planeDistance = () => camera.position.distanceTo(_under.set(controls.target.x, 0, controls.target.z));
+
+// ---------- Reference grid (polar rings + spokes) that follows the camera ----------
+// Rings stay centred on the system (or the frame body) and keep fixed radii in space; their spacing is a power of
+// two tied to the zoom. Only the parts within ~7 camera distances of the view centre are drawn, fading at the rim,
+// so the cost is fixed however far you zoom or pan.
+const GRID_MAX_RINGS = 48, GRID_ARC_SEG = 72, GRID_SPOKES = 12, GRID_SPOKE_SEG = 24;
+const GRID_RING = new THREE.Color(0x1d2448).multiplyScalar(0.55).toArray();
+const GRID_MAJOR = new THREE.Color(0x34407a).multiplyScalar(0.55).toArray();
+function makeRefGrid() {
+  const maxVerts = (GRID_MAX_RINGS * GRID_ARC_SEG + GRID_SPOKES * GRID_SPOKE_SEG) * 2;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(maxVerts * 3), 3));
+  g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(maxVerts * 3), 3));
+  g.setDrawRange(0, 0);
+  const lines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  lines.frustumCulled = false;
+  return lines;
+}
+const gridFade = (r) => {
+  const f = r < 0.35 ? 1 : r >= 1 ? 0 : 1 - (r - 0.35) / 0.65;
+  return f * f * (3 - 2 * f);
+};
+function updateRefGrid() {
+  if (!grid || !grid.visible) return;
+  const pos = grid.geometry.attributes.position.array, col = grid.geometry.attributes.color.array;
+  const camDist = planeDistance();
+  const R = 7 * camDist;
+  const step = Math.pow(2, Math.round(Math.log2((2 * R) / 40)));
+  const tx = controls.target.x, tz = controls.target.z, t = Math.hypot(tx, tz), th0 = Math.atan2(tz, tx);
+  let n = 0;
+  const vert = (x, z, c) => {
+    const f = gridFade(Math.hypot(x - tx, z - tz) / R);
+    pos[n * 3] = x; pos[n * 3 + 1] = 0; pos[n * 3 + 2] = z;
+    col[n * 3] = c[0] * f; col[n * 3 + 1] = c[1] * f; col[n * 3 + 2] = c[2] * f;
+    n++;
+  };
+  // rings: the arc of each circle that lies inside the disc of radius R around the view centre
+  const k0 = Math.max(1, Math.ceil((t - R) / step)), k1 = Math.min(k0 + GRID_MAX_RINGS - 1, Math.floor((t + R) / step));
+  for (let k = k0; k <= k1; k++) {
+    const rho = k * step;
+    let a0 = -Math.PI, a1 = Math.PI;
+    if (t + rho > R && t > 0) {
+      const c = (rho * rho + t * t - R * R) / (2 * rho * t);
+      if (c >= 1) continue;
+      const half = Math.acos(Math.max(-1, c));
+      a0 = th0 - half; a1 = th0 + half;
+    }
+    const color = k % 4 === 0 ? GRID_MAJOR : GRID_RING;
+    for (let j = 0; j < GRID_ARC_SEG; j++) {
+      const b0 = a0 + ((a1 - a0) * j) / GRID_ARC_SEG, b1 = a0 + ((a1 - a0) * (j + 1)) / GRID_ARC_SEG;
+      vert(rho * Math.cos(b0), rho * Math.sin(b0), color);
+      vert(rho * Math.cos(b1), rho * Math.sin(b1), color);
+    }
+  }
+  // spokes: the part of each ray from the centre that crosses the disc
+  for (let s = 0; s < GRID_SPOKES; s++) {
+    const ang = (s / GRID_SPOKES) * Math.PI * 2, dx = Math.cos(ang), dz = Math.sin(ang);
+    const p = tx * dx + tz * dz, perp2 = t * t - p * p;
+    if (perp2 >= R * R) continue;
+    const h = Math.sqrt(R * R - perp2), r0 = Math.max(0, p - h), r1 = p + h;
+    if (r1 <= 0) continue;
+    for (let j = 0; j < GRID_SPOKE_SEG; j++) {
+      const ra = r0 + ((r1 - r0) * j) / GRID_SPOKE_SEG, rb = r0 + ((r1 - r0) * (j + 1)) / GRID_SPOKE_SEG;
+      vert(ra * dx, ra * dz, GRID_MAJOR);
+      vert(rb * dx, rb * dz, GRID_MAJOR);
+    }
+  }
+  grid.geometry.setDrawRange(0, n);
+  grid.geometry.attributes.position.needsUpdate = true;
+  grid.geometry.attributes.color.needsUpdate = true;
+}
+
+// The sheet follows the camera: an even grid around the point the camera looks at (spacing scaled to the zoom
+// and snapped so lines stay fixed in space), then cells that grow geometrically out to ~7× the camera distance,
+// fading to black so it reaches the horizon without a visible edge. The vertex count never changes.
+const WELL_REACH = 168; // half-width of the sheet, in units of the inner cell size (≈ 7 × camera distance)
+let wellOffsets = null; // grid-line offsets from the centre, in inner-cell units
+// Vertex colours are linear; this matches the earlier look (#5a7bd6 at ~28% opacity) under additive blending.
+const WELL_COLOR = new THREE.Color(0x5a7bd6).multiplyScalar(0.11).toArray();
 function buildWell() {
   if (well) { scene.remove(well); well.geometry.dispose(); well.material.dispose(); well = null; }
   if (!$("well").checked || sys.particles || scen.id === "cluster") return;
-  const size = scen.camera.dist * 3, seg = lowPower ? 60 : 90;
-  const g = new THREE.PlaneGeometry(size, size, seg, seg);
+  const seg = lowPower ? 80 : 120, half = seg / 2, even = half / 2;
+  // find the growth ratio g so that `even` uniform cells + `half − even` growing cells reach WELL_REACH
+  const reach = (g) => { let x = even, step = 1; for (let k = even; k < half; k++) { step *= g; x += step; } return x; };
+  let lo = 1, hi = 2;
+  for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; reach(mid) < WELL_REACH ? (lo = mid) : (hi = mid); }
+  wellOffsets = [0];
+  let x = 0, step = 1;
+  for (let k = 1; k <= half; k++) { if (k > even) step *= lo; x += step; wellOffsets.push(x); }
+  const g = new THREE.PlaneGeometry(1, 1, seg, seg);
   g.rotateX(-Math.PI / 2);
-  well = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x5a7bd6, wireframe: true, transparent: true, opacity: 0.28 }));
+  g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
+  well = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, wireframe: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   well.frustumCulled = false;
+  well.userData.seg = seg;
   scene.add(well);
   grid.visible = false;
 }
 function updateWell() {
   if (!well) return;
-  const pos = well.geometry.attributes.position;
+  const pos = well.geometry.attributes.position, col = well.geometry.attributes.color;
+  const seg = well.userData.seg, half = seg / 2;
+  // inner cell size: ~1/24 of the camera distance, snapped to a power of two so the pattern is stable
+  const camDist = planeDistance();
+  const cell = Math.pow(2, Math.round(Math.log2(camDist / 24)));
+  const cx = Math.round(controls.target.x / cell) * cell, cz = Math.round(controls.target.z / cell) * cell;
+  const R = WELL_REACH * cell;
   const d = scen.camera.dist, soft = d * 0.06, A = d * d * 0.02, maxDepth = d * 0.9;
   const Mtot = sys.bodies.reduce((a, b) => a + b.m, 0) || 1;
-  const B = sys.bodies.map((b) => [b.x, -b.y, b.m / Mtot]); // three x, z
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), z = pos.getZ(i);
-    let phi = 0;
-    for (const [bx, bz, m] of B) phi += m / Math.sqrt((x - bx) ** 2 + (z - bz) ** 2 + soft * soft);
-    pos.setY(i, -Math.min(maxDepth, A * phi) + A / (d * 1.5));
+  // same reference frame as the drawn bodies (e.g. relative to Star A in the Kozai scenario)
+  const B = sys.bodies.map((b) => [b.x - frameOff.x, -(b.y - frameOff.y), b.m / Mtot]); // three x, z
+  const base = WELL_COLOR;
+  for (let iy = 0, i = 0; iy <= seg; iy++) {
+    const ky = iy - half, z = cz + Math.sign(ky) * wellOffsets[Math.abs(ky)] * cell;
+    for (let ix = 0; ix <= seg; ix++, i++) {
+      const kx = ix - half, x = cx + Math.sign(kx) * wellOffsets[Math.abs(kx)] * cell;
+      let phi = 0;
+      for (const [bx, bz, m] of B) phi += m / Math.sqrt((x - bx) ** 2 + (z - bz) ** 2 + soft * soft);
+      pos.setXYZ(i, x, -Math.min(maxDepth, A * phi) + A / (d * 1.5), z);
+      // fade towards the rim (additive blending: black = invisible)
+      const r = Math.hypot(x - cx, z - cz) / R;
+      const f = r < 0.35 ? 1 : r >= 1 ? 0 : 1 - (r - 0.35) / 0.65;
+      const ff = f * f * (3 - 2 * f);
+      col.setXYZ(i, base[0] * ff, base[1] * ff, base[2] * ff);
+    }
   }
   pos.needsUpdate = true;
+  col.needsUpdate = true;
 }
 
 // ---------- Osculating orbit ellipse (selected body, or the scenario's highlighted body) ----------
@@ -732,7 +839,7 @@ function tick() {
     updateFrame();
     updateVisuals();
     updateOrbitLine();
-    if (frame % 2 === 0) updateWell();
+    if (frame % 2 === 0) { updateWell(); updateRefGrid(); }
     updateLabels();
     if (frame % 15 === 0) updateReadout();
   }
@@ -754,6 +861,12 @@ function resize() {
 new ResizeObserver(resize).observe(stage);
 
 // ---------- UI wiring ----------
+// A solar system sent from the Creator Studio (simulator.html?custom=1)
+const custom = (() => {
+  if (!new URLSearchParams(location.search).has("custom")) return null;
+  try { return JSON.parse(localStorage.getItem("adastra.customSystem")); } catch { return null; }
+})();
+if (custom?.data?.planets?.length) SCENARIOS.unshift(customSystemScenario(custom.data, custom.title || "My solar system"));
 SCENARIOS.forEach((s) => {
   const b = document.createElement("button");
   b.className = "btn";
@@ -786,8 +899,8 @@ window.addEventListener("keydown", (e) => {
 });
 
 // automated-check hook
-window.__sim = { load, get sys() { return sys; }, get scen() { return scen; }, setMode, get lowPower() { return lowPower; } };
+window.__sim = { load, get sys() { return sys; }, get scen() { return scen; }, setMode, get lowPower() { return lowPower; }, get well() { return well; }, get grid() { return grid; }, camera, controls, frameOff };
 
 resize();
-load("solar");
+load(SCENARIOS[0].id === "custom" ? "custom" : "solar");
 tick();
