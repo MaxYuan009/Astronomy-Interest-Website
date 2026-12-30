@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 const forum = getForum();
 let me = null;
 let tab = location.hash === "#mine" ? "mine" : location.hash === "#public" ? "public" : "class";
-let kindFilter = "", sort = "new";
+let kindFilter = "", sort = "new", classFilter = "";
 let myStars = new Set();
 
 // ---------------------------------------------------------------- account box
@@ -95,17 +95,33 @@ async function renderGallery() {
   const grid = $("gallery"), empty = $("empty");
   grid.innerHTML = "";
   if (tab !== "public" && !me) { empty.innerHTML = "Join your class to see your classmates’ creations."; empty.hidden = false; return; }
+  // teachers (and the admin) see every class they look after, with a picker to narrow it to one class
+  const adult = me && me.role !== "student";
+  const picker = $("classFilter");
+  let teacherClasses = [];
+  if (adult && tab === "class") {
+    teacherClasses = await forum.myClasses().catch(() => []);
+    picker.innerHTML = `<option value="">All my classes</option>` + teacherClasses.map((k) => `<option value="${esc(k.id)}">${esc(k.name)}</option>`).join("");
+    if (![...picker.options].some((o) => o.value === classFilter)) classFilter = "";
+    picker.value = classFilter;
+  }
+  picker.hidden = !(adult && tab === "class" && teacherClasses.length > 1);
   let items = [];
-  try { items = await forum.list({ scope: tab, kind: kindFilter, sort }); } catch (e) { empty.textContent = e.message; empty.hidden = false; return; }
+  try { items = await forum.list({ scope: tab, kind: kindFilter, sort, classId: classFilter }); } catch (e) { empty.textContent = e.message; empty.hidden = false; return; }
   myStars = me ? await forum.myStars() : new Set();
   empty.hidden = items.length > 0;
-  empty.innerHTML = tab === "mine" ? `You haven’t shared anything yet. <a href="create.html">Make your first creation!</a>` : tab === "public" ? "No creations in the public gallery yet." : "No approved creations in your class yet. Be the first!";
+  empty.innerHTML = tab === "mine" ? `You haven’t shared anything yet. <a href="create.html">Make your first creation!</a>`
+    : tab === "public" ? "No creations in the public gallery yet."
+    : adult && me.role === "teacher_pending" ? "Your teacher account is waiting for approval."
+    : adult && !teacherClasses.length && me.role !== "admin" ? `You haven’t created a class yet. <a href="teacher.html">Create one in the Teacher dashboard</a>.`
+    : adult ? `No approved creations in ${classFilter ? "this class" : "your classes"} yet. Creations appear here after you approve them in the <a href="teacher.html">Teacher dashboard</a>.`
+    : "No approved creations in your class yet. Be the first!";
   for (const c of items) {
     const card = document.createElement("button");
     card.className = "card creation-card";
     card.innerHTML = `<canvas></canvas><div class="meta"><h3>${esc(c.title)}</h3>
       <small>${KIND_LABEL[c.kind]}${c.latin ? ` · <span class="latin">${esc(c.latin)}</span>` : ""}</small><br>
-      <small>${tab === "mine" ? statusBadge(c) : `by ${esc(c.authorName)}`} · ⭐ ${c.starCount}</small></div>`;
+      <small>${tab === "mine" ? statusBadge(c) : `by ${esc(c.authorName)}`} · ⭐ ${c.starCount}</small>${adult && tab === "class" && c.className ? `<br><small>${esc(c.className)}</small>` : ""}</div>`;
     card.onclick = () => openCreation(c);
     grid.append(card);
     requestAnimationFrame(() => drawCreation(card.querySelector("canvas"), c, 3));
@@ -199,6 +215,7 @@ window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("modal"
 document.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => { tab = b.dataset.tab; history.replaceState(null, "", `#${tab}`); renderGallery(); }));
 document.querySelectorAll("[data-kindf]").forEach((b) => (b.onclick = () => { kindFilter = b.dataset.kindf; renderGallery(); }));
 $("sort").onchange = () => { sort = $("sort").value; renderGallery(); };
+$("classFilter").onchange = () => { classFilter = $("classFilter").value; renderGallery(); };
 
 async function refreshAll() { await renderAccount(); await renderGallery(); }
 refreshAll().catch((e) => { $("empty").hidden = false; $("empty").textContent = e instanceof ForumError ? e.message : "The forum couldn’t load. Please try again later."; });

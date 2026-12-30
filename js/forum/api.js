@@ -70,16 +70,25 @@ class SupabaseForum {
   }
   async signOut() { await this.sb.auth.signOut(); this._me = null; }
 
-  async list({ scope = "class", kind = "", sort = "new" } = {}) {
+  // scope "class": a student's own class; for teachers, the classes they teach (or one of them, with classId);
+  // for the site admin, every class.
+  async list({ scope = "class", kind = "", sort = "new", classId = "" } = {}) {
     if (scope === "mine") return (this.check(await this.sb.rpc("my_creations")) || []).map(toCreation).filter((c) => !kind || c.kind === kind);
     const me = await this.me();
     let q = this.sb.from("creations").select("id, author_id, author_name, class_id, kind, title, latin, myth, data, remix_of, status, public_status, star_count, created_at").eq("status", "approved");
+    let names = {};
     if (scope === "public") q = q.eq("public_status", "approved");
-    else if (me?.classId) q = q.eq("class_id", me.classId);
-    else return [];
+    else if (me?.role === "student") q = q.eq("class_id", me.classId);
+    else if (me?.role === "teacher" || me?.role === "admin") {
+      const classes = me.role === "admin" ? this.check(await this.sb.from("classes").select("id, name")) || [] : await this.myClasses();
+      names = Object.fromEntries(classes.map((k) => [k.id, k.name]));
+      const ids = classId ? [classId].filter((id) => id in names) : Object.keys(names);
+      if (!ids.length) return [];
+      q = q.in("class_id", ids);
+    } else return [];
     if (kind) q = q.eq("kind", kind);
     q = q.order(sort === "stars" ? "star_count" : "created_at", { ascending: false }).limit(60);
-    return (this.check(await q) || []).map(toCreation);
+    return (this.check(await q) || []).map((r) => toCreation({ ...r, class_name: names[r.class_id] }));
   }
   async get(id) {
     const r = this.check(await this.sb.from("creations").select("id, author_id, author_name, class_id, kind, title, latin, myth, data, remix_of, status, public_status, star_count, created_at").eq("id", id).maybeSingle());
@@ -191,16 +200,21 @@ class DemoForum {
   async demoAccounts() { const s = this.load(); return Object.values(s.users).map((u) => ({ id: u.id, label: `${u.displayName} (${u.role.replace("_", " ")})` })); }
   async demoSwitch(id) { this.tx((s) => { if (s.users[id]) s.session = id; }); }
 
-  async list({ scope = "class", kind = "", sort = "new" } = {}) {
+  async list({ scope = "class", kind = "", sort = "new", classId = "" } = {}) {
     const s = this.load(), me = this.meSync(s);
+    // classes whose gallery this person sees: a student's own; a teacher's own classes; every class for the admin
+    const mine = !me ? [] : me.role === "student" ? [me.classId] : me.role === "admin" ? s.classes.map((k) => k.id)
+      : me.role === "teacher" ? s.classes.filter((k) => k.teacherId === me.id).map((k) => k.id) : [];
+    const allowed = new Set(classId ? mine.filter((id) => id === classId) : mine);
     let rows = s.creations.filter((c) => {
       if (kind && c.kind !== kind) return false;
       if (scope === "mine") return me && c.authorId === me.id;
       if (scope === "public") return c.status === "approved" && c.publicStatus === "approved";
-      return me && c.status === "approved" && c.classId === me.classId;
+      return c.status === "approved" && allowed.has(c.classId);
     });
     rows = rows.sort((a, b) => (sort === "stars" ? b.starCount - a.starCount : 0) || b.createdAt.localeCompare(a.createdAt));
-    return rows.map((c) => toCreation(scope === "mine" ? c : { ...c, reviewNote: null, flags: [] }));
+    const className = (id) => s.classes.find((k) => k.id === id)?.name;
+    return rows.map((c) => toCreation(scope === "mine" ? { ...c, className: className(c.classId) } : { ...c, reviewNote: null, flags: [], className: className(c.classId) }));
   }
   async get(id) { const s = this.load(), c = s.creations.find((x) => x.id === id); return c && this.visible(s, c, this.meSync(s)) ? toCreation({ ...c, flags: [] }) : null; }
   async submit(creation, { classId } = {}) {

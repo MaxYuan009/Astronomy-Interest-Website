@@ -110,7 +110,9 @@ async function renderClasses() {
       <h4 style="margin:1rem 0 0.4rem">Students (${roster.length})</h4>
       <table class="data"><thead><tr><th>Star name</th><th>Posts</th><th>Approved</th><th></th></tr></thead><tbody>
       ${roster.map((s) => `<tr><td>${esc(s.displayName)}</td><td>${s.posts}</td><td>${s.approved}</td><td><button class="btn phrase-btn" data-reset="${s.id}">New secret words</button> <button class="btn phrase-btn" data-remove="${s.id}">Remove</button></td></tr>`).join("") || `<tr><td colspan="4"><small>No students yet.</small></td></tr>`}
-      </tbody></table><p data-out style="font-size:0.9rem"></p>`;
+      </tbody></table><p data-out style="font-size:0.9rem"></p>
+      <h4 style="margin:1rem 0 0.4rem">Shared with the class <span data-shared-count></span></h4>
+      <div class="mini-gallery" data-shared><small style="color:var(--muted)">Loading…</small></div>`;
     const sync = () => act(() => forum.updateClass(k.id, card.querySelector("[data-active]").checked, card.querySelector("[data-public]").checked), "Saved.", false);
     card.querySelector("[data-active]").onchange = sync;
     card.querySelector("[data-public]").onchange = sync;
@@ -122,6 +124,29 @@ async function renderClasses() {
       if (confirm("Remove this student and delete everything they posted? This can’t be undone.")) act(() => forum.manageStudent(b.dataset.remove, "remove"));
     }));
     box.append(card);
+    renderShared(k, card);
+  }
+}
+
+// Creations already approved for a class: what students see in their class gallery.
+async function renderShared(k, card) {
+  const holder = card.querySelector("[data-shared]");
+  const items = await forum.list({ scope: "class", classId: k.id }).catch(() => []);
+  card.querySelector("[data-shared-count]").textContent = `(${items.length})`;
+  if (!items.length) { holder.innerHTML = `<small style="color:var(--muted)">Nothing yet. Creations appear here after you approve them.</small>`; return; }
+  holder.innerHTML = "";
+  for (const c of items) {
+    const tile = document.createElement("div");
+    tile.className = "mini-tile";
+    tile.innerHTML = `<canvas></canvas><div><b>${esc(c.title)}</b><br><small>${KIND_LABEL[c.kind]} by ${esc(c.authorName)} · ⭐ ${c.starCount}${c.publicStatus === "approved" ? " · public" : ""}</small><br>
+      <a class="btn phrase-btn" href="forum.html#class">View in forum</a> <button class="btn phrase-btn" data-takedown>Take down</button></div>`;
+    tile.querySelector("[data-takedown]").onclick = () => {
+      if (confirm(`Take “${c.title}” down? It will go back to ${c.authorName} with a note, and your class won’t see it any more.`)) {
+        act(() => forum.review(c.id, "rejected", "Taken down by your teacher. Ask them if you’d like to change it and share it again."));
+      }
+    };
+    holder.append(tile);
+    requestAnimationFrame(() => drawCreation(tile.querySelector("canvas"), c, 2));
   }
 }
 
