@@ -60,7 +60,9 @@ class SupabaseForum {
     this._me = undefined;
   }
   async teacherSignUp(email, password, displayName) {
-    this.check(await this.sb.auth.signUp({ email, password, options: { data: { display_name: displayName } } }));
+    // the confirmation email links back to the teacher dashboard (allowed in Supabase's redirect URL list)
+    const emailRedirectTo = new URL("teacher.html", location.href).href;
+    this.check(await this.sb.auth.signUp({ email, password, options: { data: { display_name: displayName }, emailRedirectTo } }));
     this._me = undefined;
   }
   async teacherSignIn(email, password) {
